@@ -1,0 +1,9 @@
+div
+  label class="label" = t("filters.title")
+  div class="space-y-2"
+    - (widget.filters + [ {} ] * 3).first(3).each do |filter|
+      div class="grid grid-cols-2 gap-1" data-controller="reveal"
+        = select_tag "settings[filters][][field_id]", options_for_select([ [ "—", "" ], [ t("widgets.added"), "added" ] ] + fields.map { |x| [ x.label, x.id ] }, filter["field_id"].to_s), class: "input h-9 text-sm", id: nil
+        = select_tag "settings[filters][][op]", options_for_select(Store.operator_options, filter["op"]), class: "input h-9 text-sm", id: nil, data: { reveal_target: "source", action: "reveal#update" }
+        = text_field_tag "settings[filters][][value]", (filter["value"] unless filter["op"] == "within"), class: "input col-span-2 h-9 text-sm", id: nil, placeholder: t("filters.value"), data: { reveal_target: "panel", reveal_when: "eq ne contains gt lt" }
+        = select_tag "settings[filters][][preset]", options_for_select(Period.options, filter["value"]), class: "input col-span-2 h-9 text-sm", id: nil, data: { reveal_target: "panel", reveal_when: "within" }

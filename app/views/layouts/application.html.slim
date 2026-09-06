@@ -1,0 +1,19 @@
+doctype html
+html.h-full lang=I18n.locale
+  head
+    title = page_title
+    meta name="viewport" content="width=device-width,initial-scale=1"
+    = csrf_meta_tags
+    = csp_meta_tag
+    = yield :head
+    link rel="icon" href="/icon.svg" type="image/svg+xml"
+    = stylesheet_link_tag "gridstack", "data-turbo-track": "reload"
+    = stylesheet_link_tag :app, "data-turbo-track": "reload"
+    = javascript_importmap_tags
+  body.flex.min-h-full.flex-col.antialiased style=accent_style
+    = render "layouts/topbar"
+    = render "layouts/flash"
+    main class=(content_for?(:wide) ? "flex-1 px-8 py-6" : "mx-auto w-full max-w-6xl flex-1 px-8 py-8")
+      = yield
+    - if Site.footer.present?
+      footer class="border-t border-zinc-200 bg-white px-8 py-4 text-center text-sm text-zinc-500" = Site.footer

@@ -1,0 +1,8 @@
+- if page.pages > 1
+  div class="flex items-center justify-between border-t border-zinc-100 px-4 py-2 text-sm text-zinc-500"
+    span = "#{t("records.page_of", page: page.page, pages: page.pages)} · #{t("records.count", count: page.total)}"
+    span class="flex gap-4"
+      - unless page.first?
+        = link_to t("records.previous"), url.call(page.page - 1), class: "link"
+      - unless page.last?
+        = link_to t("records.next"), url.call(page.page + 1), class: "link"

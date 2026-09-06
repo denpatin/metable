@@ -1,0 +1,6 @@
+div class="mx-auto max-w-md py-24 text-center"
+  h2 class="section-title" = t("pages.none_published")
+  p class="hint mt-2" = t("pages.none_published_text")
+  - if Current.user.manager_or_above?
+    = link_to t("pages.design_page"), studio_pages_path, class: "btn btn-primary mt-5"
+    p class="muted mt-3" = t("pages.hidden_hint")

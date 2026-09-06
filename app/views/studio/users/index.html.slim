@@ -1,0 +1,33 @@
+- content_for :title, t("people.title")
+= render "studio/nav"
+div class="mx-auto max-w-3xl"
+  div class="mb-5 flex items-center justify-between gap-3"
+    h2 class="section-title" = t("people.title")
+    = link_to t("people.new_person"), new_studio_user_path, class: "btn btn-primary"
+  div class="card overflow-x-auto"
+    table class="w-full"
+      thead class="bg-zinc-50"
+        tr
+          th class="th" = t("people.name")
+          th class="th" = t("people.email")
+          th class="th" = t("people.role")
+          - if Current.user.admin?
+            th class="th" = t("people.invited_by")
+          th class="th"
+      tbody class="divide-y divide-zinc-100"
+        - @users.each do |user|
+          tr
+            td class="td" = user.name
+            td class="td text-zinc-500" = user.email_address
+            td class="td"
+              span class="badge" = user.role_label
+            - if Current.user.admin?
+              td class="td text-zinc-500" = user.created_by&.name || t("people.setup")
+            td class="td whitespace-nowrap text-right"
+              - if Current.user.can_manage?(user)
+                = link_to t("people.edit"), edit_studio_user_path(user), class: "link text-sm"
+                = button_to t("people.delete"), studio_user_path(user), method: :delete, class: "link ml-3 text-sm", form: { class: "inline", data: { turbo_confirm: t("people.confirm_delete", name: user.name) } }
+        - if @users.empty?
+          tr
+            td class="td text-zinc-400" colspan=5 = t("people.nobody")
+  p class="hint mt-4" = Current.user.admin? ? t("people.roles_admin") : t("people.roles_manager")

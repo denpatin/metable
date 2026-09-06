@@ -1,0 +1,9 @@
+- summary = widget_query(widget).summary
+div class="flex h-full flex-col"
+  div class="border-b border-zinc-100 px-4 py-2"
+    h3 class="font-semibold" = widget.title
+  div class="min-h-0 flex-1 p-3"
+    - if summary.nil?
+      p class="muted" = t("widgets.choose_group")
+    - else
+      = chart_svg(widget.chart_type, summary, aspect: widget_aspect(widget), drill: drill_for(widget, widget.group_field, widget.series_field))

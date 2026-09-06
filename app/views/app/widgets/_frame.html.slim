@@ -1,0 +1,5 @@
+- if widget.refreshable? && widget.refresh.positive?
+  = turbo_frame_tag dom_id(widget), class: "block h-full", data: { controller: "refresh", refresh_url_value: app_widget_path(@page, widget, period_params), refresh_interval_value: widget.refresh }
+    = render "app/widgets/#{widget.kind}", widget: widget
+- else
+  = render "app/widgets/#{widget.kind}", widget: widget

@@ -1,0 +1,7 @@
+li class="file-chip"
+  = hidden_field_tag name, entry["id"], id: nil
+  = link_to file_url(entry), class: "flex min-w-0 flex-1 items-center gap-3", target: "_blank", rel: "noopener" do
+    = file_icon(entry)
+    span class="truncate text-[15px]" = entry["name"]
+    span class="muted shrink-0" = number_to_human_size(entry["size"])
+  button type="button" class="btn btn-ghost btn-sm shrink-0" data-action="uploads#remove" aria-label=t("uploads.remove") title=t("uploads.remove") = "×"

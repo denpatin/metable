@@ -1,0 +1,35 @@
+- summary = widget_query(widget).summary
+- drill = summary && drill_for(widget, widget.row_field, widget.col_field)
+div class="flex h-full flex-col"
+  div class="border-b border-zinc-100 px-4 py-2"
+    h3 class="font-semibold" = widget.title
+  div class="min-h-0 flex-1 overflow-auto"
+    - if summary.nil?
+      p class="muted p-4" = t("widgets.choose_rows")
+    - elsif summary.rows.empty?
+      p class="muted p-4" = t("widgets.no_data")
+    - else
+      table class="w-full text-[15px]"
+        thead class="sticky top-0 bg-white"
+          tr
+            th class="th" = widget.row_field.label
+            - if summary.split?
+              - summary.cols.each do |col|
+                th class="th text-right" = col.label
+            th class="th text-right" = summary.split? ? t("widgets.total") : Widget.aggregate_label(widget.aggregate)
+        tbody class="divide-y divide-zinc-100"
+          - summary.rows.each do |row|
+            tr class="hover:bg-zinc-50"
+              td class="td font-medium" = drill_link(row.label, drill.call(row.key))
+              - if summary.split?
+                - summary.cols.each do |col|
+                  - value = summary.cells[[row.key, col.key]]
+                  td class="td text-right tabular-nums" = drill_link(summary_value(widget, value), value && drill.call(row.key, col.key))
+              td class="td text-right font-semibold tabular-nums" = drill_link(summary_value(widget, summary.row_totals[row.key]), drill.call(row.key))
+        tfoot
+          tr class="border-t border-zinc-200 bg-zinc-50 font-semibold"
+            td class="td" = t("widgets.total")
+            - if summary.split?
+              - summary.cols.each do |col|
+                td class="td text-right tabular-nums" = summary_value(widget, summary.col_totals[col.key])
+            td class="td text-right tabular-nums" = summary_value(widget, summary.total)

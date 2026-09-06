@@ -1,0 +1,6 @@
+- days = widget_query(widget).per_day
+div class="flex h-full flex-col"
+  div class="border-b border-zinc-100 px-4 py-2"
+    h3 class="font-semibold" = widget.title
+  div class="min-h-0 flex-1 p-3"
+    = chart_svg("bar", days.map { |day, count| [ l(day, format: :short), count ] }, aspect: widget_aspect(widget))

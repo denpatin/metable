@@ -1,0 +1,6 @@
+- if notice.present? || alert.present?
+  div class="mx-auto max-w-[1600px] px-8 pt-4"
+    - if notice.present?
+      p class="alert-ok" = notice
+    - if alert.present?
+      p class="alert-bad" = alert

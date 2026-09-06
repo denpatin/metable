@@ -1,0 +1,29 @@
+<% db = ENV.fetch("DB", "sqlite") %>
+
+sqlite: &sqlite
+  adapter: sqlite3
+  prepared_statements: false
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000
+
+postgres: &postgres
+  adapter: postgresql
+  encoding: unicode
+  prepared_statements: false
+  host: <%= ENV.fetch("PGHOST") { "localhost" } %>
+  port: <%= ENV.fetch("PGPORT") { 5432 } %>
+  username: <%= ENV["PGUSER"] %>
+  password: <%= ENV["PGPASSWORD"] %>
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+development:
+  <<: *<%= db %>
+  database: <%= db == "sqlite" ? "storage/development.sqlite3" : "metable_development" %>
+
+test:
+  <<: *<%= db %>
+  database: <%= db == "sqlite" ? "storage/test.sqlite3" : "metable_test" %>
+
+production:
+  <<: *<%= db %>
+  database: <%= db == "sqlite" ? "storage/production.sqlite3" : ENV.fetch("METABLE_DATABASE", "metable_production") %>

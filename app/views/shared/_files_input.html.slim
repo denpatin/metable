@@ -1,0 +1,11 @@
+- list = "#{name}[]"
+div data-controller="uploads" data-uploads-url-value=uploads_path data-uploads-field-value=field.id data-uploads-limit-value=Uploads.limit data-uploads-too-big-value=t("uploads.errors.size", mb: Site.upload_limit)
+  = hidden_field_tag list, "", id: nil
+  ul class="mb-2 space-y-1.5 empty:hidden" data-uploads-target="list"
+    - file_entries(value).each do |entry|
+      = render "shared/file_chip", entry: entry, name: list
+  label class="dropzone" data-uploads-target="zone" data-action="dragover->uploads#over dragleave->uploads#leave drop->uploads#drop"
+    input type="file" multiple=true accept=Uploads.accept id=id class="sr-only" data-uploads-target="input" data-action="change->uploads#pick"
+    span = t("uploads.drop_or_pick")
+    span class="hint" = t("uploads.limit", mb: Site.upload_limit)
+  p class="error mt-1" data-uploads-target="error" hidden=true

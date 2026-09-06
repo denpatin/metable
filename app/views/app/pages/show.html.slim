@@ -1,0 +1,26 @@
+- content_for :title, @page.title
+- content_for :wide, true
+div class="mx-auto max-w-[1400px]"
+  - if @pages.size > 1 || @pages.first != @page
+    nav class="mb-5 flex flex-wrap items-center gap-2"
+      - @pages.each do |p|
+        = link_to p.title, app_page_path(p), class: "btn #{"btn-primary" if p == @page}"
+  - if @period
+    div class="mb-5 flex flex-wrap items-center gap-2"
+      - Period::PRESETS.each do |key|
+        = link_to Period.label(key), app_page_path(@page, request.query_parameters.except("from", "to").merge(period: key)), class: "btn btn-sm #{"btn-primary" if @period.key == key}"
+      = form_with url: app_page_path(@page), method: :get, class: "flex items-center gap-2", data: { controller: "autosubmit" } do |f|
+        - request.query_parameters.except("period", "from", "to").each do |key, value|
+          = hidden_field_tag key, value, id: nil
+        = hidden_field_tag :period, "custom", id: nil
+        = date_field_tag :from, @period.from, class: "input h-8 w-40 py-0 text-sm #{"border-accent" if @period.custom?}", title: t("periods.from"), data: { action: "autosubmit#submit" }
+        span class="muted" –
+        = date_field_tag :to, @period.to, class: "input h-8 w-40 py-0 text-sm #{"border-accent" if @period.custom?}", title: t("periods.to"), data: { action: "autosubmit#submit" }
+      span class="hint ml-auto" = @period.label
+  div class="relative" style="height: #{page_height(@widgets)}"
+    - @widgets.each do |widget|
+      div class="absolute p-1.5" style=widget_style(widget)
+        div class="h-full overflow-hidden #{"card" unless widget.plain?}"
+          = render "app/widgets/frame", widget: widget
+    - if @widgets.empty?
+      p class="muted" = t("pages.no_content")

@@ -1,0 +1,10 @@
+- result = widget_query(widget).live
+div class="flex h-full flex-col justify-center px-4"
+  p class="truncate text-xs font-semibold uppercase tracking-wide text-zinc-500" = widget.title
+  - if result.nil?
+    p class="muted" = t("widgets.no_address")
+  - elsif result.ok?
+    - value = ExternalSource.value(result.data, widget.setting("path"))
+    p class="truncate text-3xl font-semibold tracking-tight" title=value.to_s = value.is_a?(Numeric) ? format_number(value) : value.to_s.presence || "—"
+  - else
+    p class="error" = result.error

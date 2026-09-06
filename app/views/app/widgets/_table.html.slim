@@ -1,0 +1,39 @@
+- page_param = "w#{widget.id}_page"
+- q_param = "w#{widget.id}_q"
+- page = widget_query(widget).records(page: params[page_param], search: params[q_param])
+- actions = widget.allows?(:edit) || widget.allows?(:delete)
+- searchable = widget.setting("search").to_s == "true"
+div class="flex h-full flex-col"
+  div class="flex flex-wrap items-center gap-3 border-b border-zinc-100 px-4 py-2"
+    h3 class="font-semibold" = widget.title
+    span class="muted" = page.total
+    - if searchable
+      = form_with url: app_page_path(@page), method: :get, class: "ml-auto" do |f|
+        - request.query_parameters.except(q_param, page_param).each do |key, value|
+          = hidden_field_tag key, value, id: nil
+        = f.search_field q_param, value: params[q_param], placeholder: t("records.search"), class: "input h-9 w-44"
+    - if widget.allows?(:create)
+      = link_to t("records.new"), app_widget_new_record_path(@page, widget), class: "btn btn-sm #{"ml-auto" unless searchable}"
+  div class="flex-1 overflow-auto"
+    table class="w-full"
+      thead class="sticky top-0 bg-white"
+        tr
+          - widget.fields.each do |field|
+            th class="th" = field.label
+          - if actions
+            th class="th sticky right-0 bg-white"
+      tbody class="divide-y divide-zinc-100"
+        - page.rows.each do |row|
+          tr class="hover:bg-zinc-50"
+            - widget.fields.each do |field|
+              td class="td" = display_value(field, row.value_of(field))
+            - if actions
+              td class="td sticky right-0 whitespace-nowrap bg-white text-right"
+                - if widget.allows?(:edit)
+                  = link_to t("records.edit"), app_widget_edit_record_path(@page, widget, row.key), class: "link text-sm"
+                - if widget.allows?(:delete)
+                  = button_to t("records.delete"), app_widget_record_path(@page, widget, row.key), method: :delete, class: "link ml-2 text-sm", form: { class: "inline", data: { turbo_confirm: t("records.confirm_delete") } }
+        - if page.rows.empty?
+          tr
+            td class="td text-zinc-400" colspan=(widget.fields.size + 1) = t("records.none")
+  = render "shared/pagination", page: page, url: ->(n) { app_page_path(@page, request.query_parameters.merge(page_param => n)) }

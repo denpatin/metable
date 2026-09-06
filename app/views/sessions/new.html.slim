@@ -1,0 +1,16 @@
+div class="flex min-h-screen items-center justify-center px-6"
+  div class="w-full max-w-sm"
+    - if Site.logo
+      img src=logo_path(v: Site.logo_digest) alt="" class="mx-auto mb-4 h-12 w-auto"
+    h1 class="page-title text-center" = Site.name
+    p class="hint mt-1 text-center" = t("session.subtitle")
+    - if flash[:alert]
+      p class="alert-bad mt-4" = flash[:alert]
+    = form_with url: session_url, class: "card mt-6 space-y-4 p-6" do |form|
+      div
+        = form.label :email_address, t("session.email"), class: "label"
+        = form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address], class: "input"
+      div
+        = form.label :password, t("session.password"), class: "label"
+        = form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "input"
+      = form.submit t("session.submit"), class: "btn btn-primary w-full"

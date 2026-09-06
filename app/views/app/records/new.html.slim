@@ -1,0 +1,3 @@
+- content_for :title, t("records.new_title", name: @table.label)
+h2 class="section-title mb-5" = t("records.new_title", name: @table.label)
+= render "shared/record_form", url: app_widget_records_path(@page, @widget), fields: @fields, values: @values, errors: @errors, submit: t("records.create"), back: app_page_path(@page)

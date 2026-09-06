@@ -1,0 +1,40 @@
+- content_for :title, t("activity.title")
+- content_for :wide, true
+= render "studio/nav"
+div class="mx-auto max-w-6xl space-y-6"
+  = form_with url: studio_activities_path, method: :get, class: "flex flex-wrap items-end gap-3", data: { controller: "autosubmit" } do |f|
+    div
+      label class="label" = t("activity.period")
+      = f.select :period, Activity::PERIODS.map { |k| [ Activity.period_label(k), k ] }, { selected: @report.period }, class: "input w-44", data: { action: "autosubmit#submit" }
+    div
+      label class="label" = t("activity.who")
+      = f.select :user_id, [ [ t("activity.everyone"), "" ] ] + @users.map { |u| [ u.name, u.id ] }, { selected: params[:user_id] }, class: "input w-44", data: { action: "autosubmit#submit" }
+    div
+      label class="label" = t("activity.entity")
+      = f.select :entity_id, [ [ t("activity.all"), "" ] ] + @tables.map { |x| [ x.label, x.id ] }, { selected: params[:entity_id] }, class: "input w-44", data: { action: "autosubmit#submit" }
+    div
+      label class="label" = t("activity.what")
+      = f.select :subject, [ [ t("activity.everything"), "" ] ] + Activity::SUBJECTS.map { |k| [ Activity.subject_label(k), k ] }, { selected: params[:subject] }, class: "input w-44", data: { action: "autosubmit#submit" }
+    div
+      label class="label" = t("activity.action")
+      = f.select :act, [ [ t("activity.any"), "" ] ] + Activity::ACTIONS.map { |k| [ Activity.action_label(k).upcase_first, k ] }, { selected: params[:act] }, class: "input w-44", data: { action: "autosubmit#submit" }
+    span class="hint ml-auto" = t("activity.events", count: @report.total)
+  div class="grid grid-cols-3 gap-4"
+    div class="card p-4"
+      p class="mb-1 text-xs font-semibold uppercase tracking-wide text-zinc-500" = t("activity.events_per_day")
+      div class="h-40" = chart_svg("bar", @by_day.map { |day, n| [ l(day, format: :short), n ] })
+    div class="card p-4"
+      p class="mb-1 text-xs font-semibold uppercase tracking-wide text-zinc-500" = t("activity.by_person")
+      div class="h-40" = chart_svg("pie", @by_user)
+    div class="card p-4"
+      p class="mb-1 text-xs font-semibold uppercase tracking-wide text-zinc-500" = t("activity.records_by_entity")
+      div class="h-40" = chart_svg("bar", @by_table)
+  = render "studio/activities/list", activities: @activities
+  - if @report.pages > 1
+    div class="flex items-center justify-between text-sm text-zinc-500"
+      span = t("records.page_of", page: @report.page, pages: @report.pages)
+      span class="flex gap-4"
+        - if @report.page > 1
+          = link_to t("records.previous"), studio_activities_path(request.query_parameters.merge(page: @report.page - 1)), class: "link"
+        - if @report.page < @report.pages
+          = link_to t("records.next"), studio_activities_path(request.query_parameters.merge(page: @report.page + 1)), class: "link"

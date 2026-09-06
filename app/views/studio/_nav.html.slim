@@ -1,0 +1,8 @@
+div class="mb-6 flex items-center gap-1 border-b border-zinc-200 pb-3"
+  = nav_link t("nav.data"), studio_entities_path
+  = nav_link t("nav.pages"), studio_pages_path
+  = nav_link t("nav.company"), studio_site_path
+  = nav_link t("nav.people"), studio_users_path
+  = nav_link t("nav.activity"), studio_activities_path
+  = nav_link t("nav.storage"), studio_database_path
+  span class="badge ml-auto shrink-0" = DataMode.materialized? ? t("nav.real_tables") : t("nav.flexible")

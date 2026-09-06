@@ -1,0 +1,8 @@
+- source = widget.image.attached? ? rails_representation_path(widget.image.variant(resize_to_limit: Uploads::PICTURE)) : widget.setting("url").presence
+div class="relative h-full"
+  - if source
+    img src=source alt=widget.title class="h-full w-full #{widget.setting("fit") == "contain" ? "object-contain" : "object-cover"}"
+  - else
+    p class="muted p-4" = t("widgets.no_image")
+  - if widget.title.present?
+    p class="absolute bottom-0 left-0 right-0 bg-white/85 px-3 py-1 text-sm text-zinc-700" = widget.title

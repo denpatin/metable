@@ -1,0 +1,11 @@
+- errors = @form_errors[widget.id] || {}
+- values = @form_values[widget.id] || {}
+div class="flex h-full flex-col"
+  div class="border-b border-zinc-100 px-4 py-2"
+    h3 class="font-semibold" = widget.title
+  = form_with url: app_widget_records_path(@page, widget), class: "flex-1 space-y-3 overflow-auto px-4 py-3" do |f|
+    - if errors["base"]
+      p class="error" = errors["base"]
+    - widget.fields.each do |field|
+      = render "shared/field_input", field: field, value: values[field.name], error: errors[field.name]
+    = f.submit widget.setting("submit_label").presence || t("widgets.save"), class: "btn btn-primary"

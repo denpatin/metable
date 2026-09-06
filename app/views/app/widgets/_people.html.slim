@@ -1,0 +1,15 @@
+- rows = widget_query(widget).people
+- max = rows.map(&:last).max.to_f
+div class="flex h-full flex-col"
+  div class="border-b border-zinc-100 px-4 py-2"
+    h3 class="font-semibold" = widget.title
+  ul class="min-h-0 flex-1 space-y-2 overflow-auto px-4 py-3"
+    - rows.each do |name, count|
+      li
+        div class="flex items-center justify-between gap-3 text-[15px]"
+          span class="truncate" = name
+          span class="font-semibold tabular-nums" = format_number(count)
+        div class="mt-1 h-2 rounded bg-zinc-100"
+          div class="h-2 rounded bg-accent" style="width: #{(100 * count / max).round}%"
+    - if rows.empty?
+      li class="muted" = t("activity.nothing")

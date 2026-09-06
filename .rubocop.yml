@@ -1,0 +1,15 @@
+inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+
+AllCops:
+  Exclude:
+    - db/schema.rb
+    - vendor/**/*
+    - node_modules/**/*
+    - tmp/**/*
+
+Layout/SpaceInsideArrayLiteralBrackets:
+  Enabled: false
+Layout/SpaceInsideHashLiteralBraces:
+  Enabled: false
+Layout/SpaceInLambdaLiteral:
+  Enabled: false

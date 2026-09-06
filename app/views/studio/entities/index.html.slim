@@ -1,0 +1,30 @@
+- content_for :title, t("data.title")
+- content_for :wide, true
+= render "studio/nav"
+div class="mx-auto flex max-w-6xl gap-8"
+  aside class="w-72 shrink-0 space-y-3"
+    h2 class="label" = t("data.list_title")
+    ul class="card divide-y divide-zinc-100"
+      - @tables.each do |table|
+        li
+          = link_to studio_entities_path(entity: table.id), class: "flex items-center justify-between gap-2 px-4 py-3 hover:bg-zinc-50 #{"bg-zinc-100" if table == @selected}" do
+            span class="truncate font-medium" = table.label
+            span class="muted shrink-0" = t("records.count", count: @counts[table.id])
+      - if @tables.empty?
+        li class="muted px-4 py-6" = t("data.empty")
+    = form_with model: MetaTable.new, url: studio_entities_path, class: "flex gap-2" do |f|
+      = f.text_field :label, placeholder: t("data.add_placeholder"), class: "input", required: true, autocomplete: "off"
+      = f.submit t("data.add"), class: "btn btn-primary shrink-0"
+    p class="hint" = t("data.singular_hint")
+  div class="min-w-0 flex-1"
+    - if @selected
+      = render "editor"
+    - else
+      div class="card space-y-5 p-8 text-[15px] text-zinc-600"
+        h2 class="section-title" = t("data.how_title")
+        ol class="list-inside list-decimal space-y-3"
+          - (1..4).each do |n|
+            li
+              strong class="text-zinc-900" = t("data.how_#{n}_title")
+              = " #{t("data.how_#{n}")}"
+        p class="hint" = t("data.how_note")

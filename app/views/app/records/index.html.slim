@@ -1,0 +1,26 @@
+- content_for :title, @widget.title.presence || @table.label
+div class="mx-auto max-w-6xl"
+  div class="mb-5 flex flex-wrap items-center gap-3"
+    h2 class="section-title" = @widget.title.presence || @table.label
+    - @crumbs.each do |crumb|
+      span class="badge text-sm" = crumb
+    span class="muted" = t("records.count", count: @rows.total)
+    = link_to t("records.back_to_page", page: @page.title), app_page_path(@page, period_params), class: "btn btn-sm ml-auto"
+  div class="card overflow-hidden"
+    div class="overflow-x-auto"
+      table class="w-full"
+        thead class="bg-zinc-50"
+          tr
+            th class="th" #
+            - @fields.each do |field|
+              th class="th" = field.label
+        tbody class="divide-y divide-zinc-100"
+          - @rows.rows.each do |row|
+            tr class="hover:bg-zinc-50"
+              td class="td text-zinc-400" = row.key
+              - @fields.each do |field|
+                td class="td" = display_value(field, row.value_of(field))
+          - if @rows.rows.empty?
+            tr
+              td class="td text-zinc-400" colspan=(@fields.size + 1) = t("records.none")
+    = render "shared/pagination", page: @rows, url: ->(n) { app_widget_records_path(@page, @widget, request.query_parameters.merge(page: n)) }

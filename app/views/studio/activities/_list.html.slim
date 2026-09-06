@@ -1,0 +1,32 @@
+ul class="card divide-y divide-zinc-100"
+  - activities.each do |activity|
+    li class="px-5 py-3"
+      div class="flex items-start gap-4"
+        div class="min-w-0 flex-1"
+          p class="text-[15px]"
+            = activity_sentence(activity)
+            - if activity.record? && activity.meta_table && local_assigns.fetch(:show_subject, true)
+              = link_to t("activity.history"), history_studio_entity_record_path(activity.meta_table, activity.record_key), class: "link ml-2 text-sm"
+          - changes = activity_diff(activity)
+          - if changes.any?
+            dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-sm"
+              - changes.first(12).each do |label, before, after|
+                dt class="text-zinc-500" = label
+                dd class="font-mono text-zinc-700"
+                  - if activity.action == "update"
+                    span class="text-zinc-400 line-through" = before
+                    = " → #{after}"
+                  - elsif activity.action == "destroy"
+                    span class="text-zinc-400" = before
+                  - else
+                    = after
+              - if changes.size > 12
+                dt
+                dd class="text-zinc-400" = t("activity.more", count: changes.size - 12)
+        div class="shrink-0 text-right text-sm text-zinc-400"
+          = time_ago(activity.created_at)
+          - if activity.undoable?
+            div class="mt-1"
+              = button_to (activity.action == "destroy" ? t("activity.restore") : t("activity.undo")), undo_studio_activity_path(activity), class: "btn btn-sm", form: { data: { turbo_confirm: activity.action == "destroy" ? t("activity.confirm_restore") : t("activity.confirm_undo") } }
+  - if activities.empty?
+    li class="muted px-5 py-8 text-center" = t("activity.nothing")

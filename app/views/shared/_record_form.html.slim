@@ -1,0 +1,8 @@
+= form_with url: url, method: local_assigns.fetch(:method, :post), class: "card max-w-lg space-y-4 p-6" do |f|
+  - if errors["base"]
+    p class="error" = errors["base"]
+  - fields.each do |field|
+    = render "shared/field_input", field: field, value: values[field.name], error: errors[field.name]
+  div class="flex items-center gap-4"
+    = f.submit submit, class: "btn btn-primary"
+    = link_to t("records.cancel"), back, class: "link"

@@ -1,0 +1,51 @@
+- name = "record[#{field.name}]"
+- id = "record_#{field.name}"
+- error = local_assigns[:error]
+- unless field.computed?
+  div
+    label class="label" for=id = "#{field.label}#{" *" if field.required}"
+    - case field.field_type
+    - when "long_text"
+      = text_area_tag name, value.to_s, id: id, rows: 3, class: "input"
+    - when "email"
+      = email_field_tag name, value.to_s, id: id, class: "input"
+    - when "phone"
+      = telephone_field_tag name, value.to_s, id: id, class: "input"
+    - when "url", "image"
+      = url_field_tag name, value.to_s, id: id, class: "input", placeholder: "https://"
+    - when "secret"
+      = password_field_tag name, value.to_s, id: id, class: "input", autocomplete: "off"
+    - when "integer"
+      = number_field_tag name, input_value(field, value), id: id, step: 1, class: "input"
+    - when "decimal", "money", "percent"
+      = number_field_tag name, input_value(field, value), id: id, step: "any", class: "input"
+    - when "rating"
+      = select_tag name, options_for_select([ [ "", "" ] ] + (1..5).map { |n| [ "★" * n, n ] }, value.to_s), id: id, class: "input"
+    - when "boolean"
+      = hidden_field_tag name, "false", id: nil
+      = check_box_tag name, "true", value == true || value.to_s == "true", id: id, class: "checkbox"
+    - when "date"
+      = date_field_tag name, input_value(field, value), id: id, class: "input"
+    - when "time"
+      = time_field_tag name, value.to_s, id: id, class: "input"
+    - when "datetime"
+      = datetime_field_tag name, input_value(field, value), id: id, class: "input"
+    - when "choice"
+      = select_tag name, options_for_select([ [ "", "" ] ] + field.choices.map { |c| [ c, c ] }, value.to_s), id: id, class: "input"
+    - when "multi_choice"
+      = hidden_field_tag "#{name}[]", "", id: nil
+      div class="flex flex-wrap gap-4 pt-1"
+        - field.choices.each do |choice|
+          label class="flex items-center gap-2 text-[15px]"
+            = check_box_tag "#{name}[]", choice, Array(value).include?(choice), id: "#{id}_#{choice.parameterize}", class: "checkbox"
+            = choice
+    - when "files"
+      = render "shared/files_input", field: field, value: value, name: name, id: id
+    - when "reference"
+      = select_tag name, options_for_select([ [ "", "" ] ] + reference_options(field).map { |label, key| [ label, key.to_s ] }, value.to_s), id: id, class: "input"
+    - when "color"
+      = color_field_tag name, value.presence || Site.accent, id: id, class: "h-10 w-16 cursor-pointer rounded-lg border border-zinc-300 bg-white p-1"
+    - else
+      = text_field_tag name, value.to_s, id: id, class: "input"
+    - if error
+      p class="error mt-1" = t("values.format", label: field.label, error: error)

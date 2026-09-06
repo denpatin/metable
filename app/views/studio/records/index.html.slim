@@ -1,0 +1,34 @@
+- content_for :title, @table.label
+- content_for :wide, true
+= render "studio/nav"
+div class="mb-5 flex flex-wrap items-center gap-3"
+  h2 class="section-title" = @table.label
+  span class="muted" = t("records.count", count: @page.total)
+  = form_with url: studio_entity_records_path(@table), method: :get, class: "ml-auto" do |f|
+    = f.search_field :q, value: params[:q], placeholder: t("records.search"), class: "input w-56"
+  = link_to t("records.new_title", name: @table.label), new_studio_entity_record_path(@table), class: "btn btn-primary"
+  = link_to t("records.export"), studio_entity_records_path(@table, format: :csv), class: "btn"
+  = link_to t("records.back"), studio_entities_path(entity: @table.id), class: "btn"
+div class="card overflow-hidden"
+  div class="overflow-x-auto"
+    table class="w-full"
+      thead class="bg-zinc-50"
+        tr
+          th class="th" #
+          - @table.fields.each do |field|
+            th class="th" = field.label
+          th class="th sticky right-0 bg-zinc-50"
+      tbody class="divide-y divide-zinc-100"
+        - @page.rows.each do |row|
+          tr class="hover:bg-zinc-50"
+            td class="td text-zinc-400" = row.key
+            - @table.fields.each do |field|
+              td class="td" = display_value(field, row.value_of(field))
+            td class="td sticky right-0 whitespace-nowrap bg-white text-right"
+              = link_to t("records.edit"), edit_studio_entity_record_path(@table, row.key), class: "link text-sm"
+              = link_to t("records.history"), history_studio_entity_record_path(@table, row.key), class: "link ml-3 text-sm"
+              = button_to t("records.delete"), studio_entity_record_path(@table, row.key), method: :delete, class: "link ml-3 text-sm", form: { class: "inline", data: { turbo_confirm: t("records.confirm_delete") } }
+        - if @page.rows.empty?
+          tr
+            td class="td text-zinc-400" colspan=(@table.fields.size + 2) = t("records.none")
+  = render "shared/pagination", page: @page, url: ->(n) { studio_entity_records_path(@table, page: n, q: params[:q]) }

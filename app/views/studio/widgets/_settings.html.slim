@@ -1,0 +1,194 @@
+- fields = widget.meta_table ? widget.meta_table.fields.to_a : []
+- stored = fields.select(&:stored?)
+- numeric = stored.select(&:numeric?)
+- groupable = [ [ t("widgets.added"), "added" ] ] + stored.select(&:groupable?).map { |x| [ x.label, x.id ] }
+- dated = stored.select(&:dated?)
+- s = "builder.settings"
+= form_with url: studio_page_widget_path(page, widget), method: :patch, multipart: true, class: "card space-y-4 p-5", data: { controller: "autosubmit" } do |f|
+  div class="flex items-center justify-between"
+    span class="badge" = widget.kind_label
+    span class="muted font-mono text-[11px]" = t("builder.size", w: widget.w, h: widget.h, x: widget.x, y: widget.y)
+  div
+    label class="label" = t("#{s}.title")
+    = text_field_tag "settings[title]", widget.setting("title"), class: "input", placeholder: widget.title
+  - if widget.bound?
+    div
+      label class="label" = t("#{s}.shows")
+      = select_tag "widget[meta_table_id]", options_from_collection_for_select(tables, :id, :label, widget.meta_table_id), class: "input", data: { action: "autosubmit#submit" }
+  - if widget.journal?
+    div
+      label class="label" = t("#{s}.shows_journal")
+      = select_tag "widget[meta_table_id]", options_for_select([ [ t("widgets.all_things"), "" ] ] + tables.map { |x| [ x.label, x.id ] }, widget.meta_table_id), class: "input", data: { action: "autosubmit#submit" }
+    div class="grid grid-cols-2 gap-2"
+      div
+        label class="label" = t("#{s}.include")
+        = select_tag "settings[action]", options_for_select(Widget::ACTIONS.map { |k| [ t("widgets.actions.#{k}"), k ] }, widget.journal_action || "all"), class: "input"
+      - if widget.kind == "latest"
+        div
+          label class="label" = t("#{s}.entries")
+          = number_field_tag "settings[limit]", widget.limit, min: 1, max: 50, class: "input"
+  - case widget.kind
+  - when "text"
+    div
+      label class="label" = t("#{s}.text")
+      = text_area_tag "settings[body]", widget.setting("body"), rows: 6, class: "input"
+  - when "stat"
+    div class="grid grid-cols-2 gap-2"
+      div
+        label class="label" = t("#{s}.aggregate")
+        = select_tag "settings[aggregate]", options_for_select(Widget::AGGREGATES.map { |k| [ Widget.aggregate_label(k), k ] }, widget.aggregate), class: "input"
+      div
+        label class="label" = t("#{s}.of_detail")
+        = select_tag "settings[field_id]", options_for_select([ [ "—", "" ] ] + numeric.map { |x| [ x.label, x.id ] }, widget.setting("field_id").to_s), class: "input"
+    label class="flex items-center gap-2 text-[15px]"
+      = hidden_field_tag "settings[compare]", "false", id: nil
+      = check_box_tag "settings[compare]", "true", widget.compare?, id: "compare", class: "checkbox"
+      = t("#{s}.compare")
+    = render "studio/widgets/filters", widget: widget, fields: stored
+  - when "chart"
+    div class="grid grid-cols-2 gap-2"
+      div
+        label class="label" = t("#{s}.chart")
+        = select_tag "settings[chart_type]", options_for_select(Widget::CHART_TYPES.map { |k| [ Widget.chart_label(k), k ] }, widget.chart_type), class: "input"
+      div
+        label class="label" = t("#{s}.group_by")
+        = select_tag "settings[group_field_id]", options_for_select([ [ "—", "" ] ] + groupable, widget.setting("group_field_id").to_s), class: "input"
+      div
+        label class="label" = t("#{s}.split_by")
+        = select_tag "settings[series_field_id]", options_for_select([ [ t("#{s}.no_split"), "" ] ] + stored.select { |x| x.groupable? && !x.dated? }.map { |x| [ x.label, x.id ] }, widget.setting("series_field_id").to_s), class: "input"
+      div
+        label class="label" = t("#{s}.aggregate")
+        = select_tag "settings[aggregate]", options_for_select(Widget::AGGREGATES.map { |k| [ Widget.aggregate_label(k), k ] }, widget.aggregate), class: "input"
+      div
+        label class="label" = t("#{s}.of_detail")
+        = select_tag "settings[field_id]", options_for_select([ [ "—", "" ] ] + numeric.map { |x| [ x.label, x.id ] }, widget.setting("field_id").to_s), class: "input"
+      div
+        label class="label" = t("#{s}.dates_grouped")
+        = select_tag "settings[bucket]", options_for_select(Widget::BUCKETS.map { |k| [ Widget.bucket_label(k), k ] }, widget.bucket), class: "input"
+      div
+        label class="label" = t("#{s}.max_groups")
+        = number_field_tag "settings[limit]", widget.limit, min: 1, max: 50, class: "input"
+    = render "studio/widgets/filters", widget: widget, fields: stored
+  - when "pivot"
+    div class="grid grid-cols-2 gap-2"
+      div
+        label class="label" = t("#{s}.rows")
+        = select_tag "settings[row_field_id]", options_for_select([ [ "—", "" ] ] + groupable, widget.setting("row_field_id").to_s), class: "input"
+      div
+        label class="label" = t("#{s}.columns_by")
+        = select_tag "settings[col_field_id]", options_for_select([ [ t("#{s}.no_columns"), "" ] ] + groupable, widget.setting("col_field_id").to_s), class: "input"
+      div
+        label class="label" = t("#{s}.aggregate")
+        = select_tag "settings[aggregate]", options_for_select(Widget::AGGREGATES.map { |k| [ Widget.aggregate_label(k), k ] }, widget.aggregate), class: "input"
+      div
+        label class="label" = t("#{s}.of_detail")
+        = select_tag "settings[field_id]", options_for_select([ [ "—", "" ] ] + numeric.map { |x| [ x.label, x.id ] }, widget.setting("field_id").to_s), class: "input"
+      div
+        label class="label" = t("#{s}.dates_grouped")
+        = select_tag "settings[bucket]", options_for_select(Widget::BUCKETS.map { |k| [ Widget.bucket_label(k), k ] }, widget.bucket), class: "input"
+      div
+        label class="label" = t("#{s}.max_groups")
+        = number_field_tag "settings[limit]", widget.limit, min: 1, max: 50, class: "input"
+    = render "studio/widgets/filters", widget: widget, fields: stored
+  - when "table"
+    div
+      label class="label" = t("#{s}.columns")
+      = hidden_field_tag "settings[field_ids][]", "", id: nil
+      div class="grid grid-cols-2 gap-1.5"
+        - fields.each do |x|
+          label class="flex items-center gap-2 text-[15px]"
+            = check_box_tag "settings[field_ids][]", x.id, widget.field_ids.include?(x.id), id: "col_#{x.id}", class: "checkbox"
+            = x.label
+    div
+      label class="label" = t("#{s}.sort_by")
+      = select_tag "settings[sort_field_id]", options_for_select([ [ t("#{s}.newest_first"), "" ] ] + stored.map { |x| [ x.label, x.id ] }, widget.setting("sort_field_id").to_s), class: "input"
+    div class="grid grid-cols-[1fr_6rem] gap-2"
+      div
+        label class="label" = t("#{s}.direction")
+        = select_tag "settings[sort_dir]", options_for_select([ [ t("#{s}.ascending"), "asc" ], [ t("#{s}.descending"), "desc" ] ], widget.setting("sort_dir")), class: "input"
+      div
+        label class="label" = t("#{s}.per_page")
+        = number_field_tag "settings[per_page]", widget.per_page, min: 1, max: 200, class: "input"
+    = render "studio/widgets/filters", widget: widget, fields: stored
+    div
+      label class="label" = t("#{s}.users_can")
+      div class="flex flex-wrap gap-4 text-[15px]"
+        - %w[create edit delete].each do |action|
+          label class="flex items-center gap-2"
+            = hidden_field_tag "settings[can_#{action}]", "false", id: nil
+            = check_box_tag "settings[can_#{action}]", "true", widget.allows?(action), id: "can_#{action}", class: "checkbox"
+            = t("#{s}.can_#{action}")
+        label class="flex items-center gap-2"
+          = hidden_field_tag "settings[search]", "false", id: nil
+          = check_box_tag "settings[search]", "true", widget.setting("search").to_s == "true", id: "search", class: "checkbox"
+          = t("#{s}.search")
+  - when "form"
+    div
+      label class="label" = t("#{s}.details_to_fill")
+      = hidden_field_tag "settings[field_ids][]", "", id: nil
+      div class="grid grid-cols-2 gap-1.5"
+        - stored.each do |x|
+          label class="flex items-center gap-2 text-[15px]"
+            = check_box_tag "settings[field_ids][]", x.id, widget.field_ids.include?(x.id), id: "fld_#{x.id}", class: "checkbox"
+            = "#{x.label}#{"*" if x.required}"
+    div class="grid grid-cols-2 gap-2"
+      div
+        label class="label" = t("#{s}.button_label")
+        = text_field_tag "settings[submit_label]", widget.setting("submit_label"), placeholder: t("widgets.save"), class: "input"
+      div
+        label class="label" = t("#{s}.success_message")
+        = text_field_tag "settings[success_message]", widget.setting("success_message"), placeholder: t("flash.saved"), class: "input"
+  - when "live"
+    div
+      label class="label" = t("#{s}.json_address")
+      = url_field_tag "settings[url]", widget.setting("url"), placeholder: "https://api.example.com/rates.json", class: "input font-mono text-sm"
+    - if widget.setting("url").present?
+      - result = widget_query(widget).live
+      - if result.ok?
+        - paths = ExternalSource.paths(result.data)
+        div
+          label class="label" = t("#{s}.value_to_show")
+          = select_tag "settings[path]", options_for_select(paths.map { |path, sample| [ "#{path} = #{sample.to_s.truncate(24)}", path ] }, widget.setting("path")), class: "input font-mono text-sm"
+      - else
+        p class="error" = result.error
+  - when "image"
+    div
+      label class="label" = t("#{s}.image_file")
+      = file_field_tag "widget[image]", accept: Uploads::IMAGE_TYPES.join(","), class: "input py-1.5 text-sm"
+    - if widget.image.attached?
+      div class="flex items-center gap-3"
+        img src=rails_representation_path(widget.image.variant(resize_to_fill: Uploads::THUMB)) alt="" class="h-10 w-10 rounded object-cover"
+        span class="truncate text-sm" = widget.image.filename
+        label class="ml-auto flex shrink-0 items-center gap-2 text-sm"
+          = check_box_tag "widget[remove_image]", "1", false, class: "checkbox"
+          = t("#{s}.remove_image")
+    div
+      label class="label" = t("#{s}.image_address")
+      = url_field_tag "settings[url]", widget.setting("url"), placeholder: "https://…/picture.jpg", class: "input font-mono text-sm"
+    div
+      label class="label" = t("#{s}.fit")
+      = select_tag "settings[fit]", options_for_select([ [ t("#{s}.cover"), "cover" ], [ t("#{s}.contain"), "contain" ] ], widget.setting("fit")), class: "input"
+  - when "link"
+    div
+      label class="label" = t("#{s}.opens_page")
+      = select_tag "settings[page_slug]", options_for_select([ [ t("#{s}.an_address_below"), "" ] ] + Page.ordered.where.not(id: page.id).map { |p| [ p.title, p.slug ] }, widget.setting("page_slug")), class: "input"
+    div
+      label class="label" = t("#{s}.or_address")
+      = url_field_tag "settings[href]", widget.setting("href"), placeholder: "https://…", class: "input font-mono text-sm"
+  - if widget.periodic?
+    div
+      label class="label" = t("#{s}.period_by")
+      = select_tag "settings[date_field_id]", options_for_select([ [ t("#{s}.by_added"), "" ] ] + dated.map { |x| [ x.label, x.id ] } + [ [ t("#{s}.no_period"), "none" ] ], widget.setting("date_field_id").to_s), class: "input"
+    label class="flex items-center gap-2 text-[15px]"
+      = hidden_field_tag "settings[only_mine]", "false", id: nil
+      = check_box_tag "settings[only_mine]", "true", widget.only_mine?, id: "only_mine", class: "checkbox"
+      = t("#{s}.only_mine")
+  - if widget.refreshable?
+    div
+      label class="label" = t("#{s}.refresh")
+      = number_field_tag "settings[refresh]", widget.refresh, min: 0, max: 3600, step: 5, class: "input"
+  div
+    label class="label" = t("#{s}.frame")
+    = select_tag "settings[frame]", options_for_select(Widget::FRAMES.map { |k| [ t("#{s}.frames.#{k}"), k ] }, widget.frame), class: "input"
+  = f.submit t("#{s}.save"), class: "btn btn-primary btn-sm"
+= button_to t("#{s}.remove"), studio_page_widget_path(page, widget), method: :delete, class: "btn btn-danger btn-sm mt-3", form: { data: { turbo_confirm: t("#{s}.confirm_remove") } }

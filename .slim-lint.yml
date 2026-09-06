@@ -1,0 +1,7 @@
+linters:
+  LineLength:
+    enabled: false
+  ConsecutiveControlStatements:
+    enabled: false
+  RuboCop:
+    enabled: false

@@ -1,0 +1,63 @@
+- content_for :title, t("company.title")
+= render "studio/nav"
+div class="mx-auto max-w-3xl space-y-6"
+  = form_with url: studio_site_path, method: :patch, multipart: true, class: "card space-y-5 p-6" do |f|
+    h2 class="section-title" = t("company.what_users_see")
+    div class="grid grid-cols-2 gap-4"
+      div
+        = label_tag "site_name", t("company.name"), class: "label"
+        = text_field_tag "site[name]", Site.name, class: "input", required: true
+      div
+        = label_tag "site_logo", t("company.logo"), class: "label"
+        = file_field_tag "site[logo]", accept: Site::LOGO_TYPES.join(","), class: "input py-1.5 text-sm"
+    - if Site.logo
+      div class="flex items-center gap-4"
+        img src=logo_path(v: Site.logo_digest) alt="" class="h-10 w-auto rounded"
+        label class="flex items-center gap-2 text-[15px]"
+          = check_box_tag "site[remove_logo]", "1", false, class: "checkbox"
+          = t("company.remove_logo")
+    div
+      = label_tag "site_footer", t("company.footer"), class: "label"
+      = text_field_tag "site[footer]", Site.footer, class: "input", placeholder: t("company.footer_placeholder")
+    div
+      = label_tag "site_locale", t("company.language"), class: "label"
+      div class="grid grid-cols-4 gap-3"
+        - Site::LOCALES.each do |code, meta|
+          label class="lang #{"is-active" if code == Site.locale}" lang=code
+            = radio_button_tag "site[locale]", code, code == Site.locale, class: "sr-only"
+            span class="text-2xl" = meta[:flag]
+            = meta[:name]
+      p class="hint mt-2" = t("company.language_hint")
+    div class="grid grid-cols-3 gap-4"
+      div
+        = label_tag "site_time_zone", t("company.time_zone"), class: "label"
+        = select_tag "site[time_zone]", options_for_select(time_zone_options, Site.time_zone), class: "input"
+      div
+        = label_tag "site_currency", t("company.currency"), class: "label"
+        = select_tag "site[currency]", options_for_select(currency_options, Site.currency), class: "input"
+        p class="hint mt-1.5" = t("company.currency_hint")
+      div
+        = label_tag "site_accent", t("company.accent"), class: "label"
+        = color_field_tag "site[accent]", Site.accent, class: "h-10 w-full cursor-pointer rounded-lg border border-zinc-300 bg-white p-1"
+        p class="hint mt-1.5" = t("company.accent_hint")
+    div class="grid grid-cols-2 gap-4"
+      div
+        = label_tag "site_upload_kinds", t("company.upload_kinds"), class: "label"
+        = select_tag "site[upload_kinds]", options_for_select(Uploads.kind_options, Site.upload_kinds), class: "input"
+      div
+        = label_tag "site_upload_limit", t("company.upload_limit"), class: "label"
+        = number_field_tag "site[upload_limit]", Site.upload_limit, min: 1, max: Uploads::MAX_LIMIT, class: "input"
+    p class="hint -mt-3" = t("company.upload_hint")
+    = f.submit t("company.save"), class: "btn btn-primary"
+  div class="card"
+    div class="flex items-center justify-between px-6 py-3"
+      h2 class="section-title" = t("company.menu")
+      = link_to t("company.manage_pages"), studio_pages_path, class: "link text-sm"
+    ul class="divide-y divide-zinc-100 text-[15px]"
+      - @pages.each do |page|
+        li class="flex items-center gap-4 px-6 py-2.5"
+          span class="font-medium" = page.title
+          span class="muted" = page.visibility_label
+          span class="muted ml-auto" = page.in_menu? ? t("pages.in_menu") : t("pages.by_buttons")
+      - if @pages.empty?
+        li class="muted px-6 py-5" = t("company.no_pages")

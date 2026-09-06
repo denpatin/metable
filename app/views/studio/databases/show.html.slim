@@ -1,0 +1,78 @@
+- content_for :title, t("storage.title")
+= render "studio/nav"
+div class="mx-auto max-w-4xl space-y-6"
+  div class="card flex items-center justify-between gap-8 p-6"
+    div
+      h2 class="section-title" = @materialized ? t("storage.real_tables") : t("storage.flexible")
+      p class="hint mt-2" = @materialized ? t("storage.real_tables_text") : t("storage.flexible_text")
+      p class="muted mt-2" = t("storage.note")
+    div class="flex shrink-0 flex-col items-end gap-2"
+      - if @materialized
+        = button_to t("storage.return"), revert_studio_database_path, class: "btn whitespace-nowrap", form: { data: { turbo_confirm: t("storage.confirm_return") } }
+      - else
+        = button_to t("storage.apply"), materialize_studio_database_path, class: "btn btn-primary", disabled: @tables.empty? || @report.blocking?, form: { data: { turbo_confirm: t("storage.confirm_apply", count: @tables.size) } }
+      = link_to t("storage.download_backup"), backup_studio_database_path, class: "link text-sm"
+  div class="card flex items-center justify-between gap-8 p-6"
+    div
+      h3 class="font-semibold" = t("storage.files")
+      p class="hint mt-1" = t("storage.files_text")
+      p class="muted mt-2" = "#{t("storage.files_count", count: @files)} · #{number_to_human_size(@bytes)}"
+    = button_to t("storage.sweep"), sweep_studio_database_path, class: "btn shrink-0 whitespace-nowrap", disabled: @files.zero?, form: { data: { turbo_confirm: t("storage.confirm_sweep") } }
+  - if @report && !@report.clean?
+    div class="card p-6"
+      h3 class="font-semibold" = t("storage.before_applying")
+      - if @report.invalid.any?
+        p class="mt-1 text-[15px] text-red-700" = t("storage.invalid_count", count: @report.invalid.size)
+        ul class="mt-2 space-y-1 text-[15px]"
+          - @report.invalid.first(20).each do |p|
+            li
+              = "#{p.table.label} ##{p.key} · #{p.field.label} = "
+              span class="font-mono" = p.value
+              span class="text-zinc-500" = " (#{p.reason})"
+        = button_to t("storage.apply_and_clear"), materialize_studio_database_path(force: true), class: "btn btn-danger mt-3", form: { data: { turbo_confirm: t("storage.confirm_clear") } }
+      - if @report.dangling.any?
+        p class="mt-3 text-[15px] text-amber-700" = t("storage.dangling_count", count: @report.dangling.size)
+        ul class="mt-2 space-y-1 text-[15px]"
+          - @report.dangling.first(20).each do |p|
+            li = "#{p.table.label} ##{p.key} · #{p.field.label} → ##{p.value}"
+  div class="card"
+    div class="flex items-center justify-between px-6 py-3"
+      h3 class="font-semibold" = t("storage.tables")
+      span class="muted" = t("storage.tables_count", count: @tables.size)
+    - @tables.each do |table|
+      div class="border-t border-zinc-100 px-6 py-4"
+        div class="mb-2 flex items-center justify-between"
+          span class="font-mono text-sm" = table.sql_name
+          span class="muted" = "#{table.label} · #{t("storage.rows", count: @counts[table.id])}"
+        table class="w-full text-sm"
+          tbody class="divide-y divide-zinc-50"
+            tr
+              td class="w-56 py-1 font-mono" id
+              td class="py-1 text-zinc-500" = t("storage.primary_key")
+            - table.fields.each do |field|
+              tr
+                - if field.computed?
+                  td class="py-1 font-mono text-zinc-400" = field.name
+                  td class="py-1 text-zinc-400" = t("storage.computed_on_read", formula: field.formula_text)
+                - else
+                  - type, options = FieldType.column(field.field_type)
+                  td class="py-1 font-mono" = field.column_name
+                  td class="py-1 text-zinc-500"
+                    = "#{type}#{"(#{options[:precision]},#{options[:scale]})" if options[:precision]}"
+                    - if field.reference?
+                      = t("storage.foreign_key", table: field.relation.target_table.sql_name)
+                    span class="text-zinc-400" = " · #{field.label}"
+            tr
+              td class="py-1 font-mono" created_at, updated_at
+              td class="py-1 text-zinc-500" = t("storage.timestamps")
+    - if @tables.empty?
+      p class="muted border-t border-zinc-100 px-6 py-6 text-center" = t("storage.no_entities")
+  - if @switches.any?
+    div class="card"
+      div class="px-6 py-3"
+        h3 class="font-semibold" = t("storage.recent_switches")
+      ul class="divide-y divide-zinc-100 text-[15px]"
+        - @switches.each do |activity|
+          li class="flex items-center justify-between px-6 py-2"
+            span = activity_sentence(activity)
+            span class="muted" = time_ago(activity.created_at)

@@ -1,0 +1,45 @@
+div class="flex min-h-screen items-start justify-center px-6 py-12"
+  div class="w-full max-w-2xl"
+    h1 class="page-title text-center" = t("setup.title")
+    p class="hint mt-2 text-center" = t("setup.subtitle")
+    = form_with model: @user, url: setup_path, multipart: true, class: "card mt-8 space-y-8 p-8" do |f|
+      - if @user.errors.any?
+        p class="error" = @user.errors.full_messages.to_sentence
+      section
+        h2 class="label" = t("setup.language")
+        div class="grid grid-cols-4 gap-3"
+          - Site::LOCALES.each do |code, meta|
+            = link_to new_setup_path(locale: code), class: "lang #{"is-active" if code == I18n.locale.to_s}", lang: code do
+              span class="text-2xl" = meta[:flag]
+              = meta[:name]
+        = hidden_field_tag "site[locale]", I18n.locale.to_s
+        p class="hint mt-2" = t("setup.language_hint")
+      section class="space-y-4"
+        div class="grid grid-cols-2 gap-4"
+          div
+            = label_tag "site_name", t("setup.company"), class: "label"
+            = text_field_tag "site[name]", @site[:name], class: "input", placeholder: t("setup.company_placeholder"), autofocus: true
+          div
+            = label_tag "site_logo", t("setup.logo"), class: "label"
+            = file_field_tag "site[logo]", accept: Site::LOGO_TYPES.join(","), class: "input py-1.5 text-sm"
+        div class="grid grid-cols-2 gap-4"
+          div
+            = label_tag "site_time_zone", t("setup.time_zone"), class: "label"
+            = select_tag "site[time_zone]", options_for_select(time_zone_options, @site[:time_zone]), class: "input", data: { controller: "timezone", chosen: params.dig(:site, :time_zone).present? }
+          div
+            = label_tag "site_currency", t("setup.currency"), class: "label"
+            = select_tag "site[currency]", options_for_select(currency_options, @site[:currency]), class: "input"
+      section class="space-y-4"
+        h2 class="section-title" = t("setup.administrator")
+        div
+          = f.label :name, t("setup.your_name"), class: "label"
+          = f.text_field :name, class: "input", required: true
+        div class="grid grid-cols-2 gap-4"
+          div
+            = f.label :email_address, t("setup.email"), class: "label"
+            = f.email_field :email_address, class: "input", required: true, autocomplete: "username"
+          div
+            = f.label :password, t("setup.password"), class: "label"
+            = f.password_field :password, class: "input", required: true, minlength: 8, autocomplete: "new-password"
+      = f.submit t("setup.submit"), class: "btn btn-primary w-full"
+    p class="muted mt-4 text-center" = t("setup.footnote")
