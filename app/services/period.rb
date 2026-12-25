@@ -42,9 +42,15 @@ class Period < Data.define(:from, :to, :key)
   def self.bucket(text)
     match = BUCKET.match(text)
     return nil unless match
+
     year, month, day = match.captures
     from = Date.new(year.to_i, (month || 1).to_i, (day || 1).to_i)
-    to = day ? from : month ? from.end_of_month : from.end_of_year
+    to = if day
+      from
+    else
+      month ? from.end_of_month : from.end_of_year
+    end
+
     new(from: from, to: to, key: text)
   rescue Date::Error
     nil
@@ -60,6 +66,7 @@ class Period < Data.define(:from, :to, :key)
   def self.from_params(params, default:)
     key = params[:period].to_s
     return custom(params[:from], params[:to]) || preset(default) if key == "custom"
+
     preset(PRESETS.include?(key) ? key : default)
   end
 
@@ -85,23 +92,11 @@ class Period < Data.define(:from, :to, :key)
 
   def custom? = key == "custom"
 
-  def bounds(field) = field.field_type == "date" ? dates : times
-
-  def cover?(value)
-    case value
-    when Time
-      times.cover?(value)
-    when Date
-      dates.cover?(value)
-    else
-      false
-    end
-  end
-
   def label
     return I18n.l(from, format: :long) if from == to
     return I18n.l(from, format: :month) if from.day == 1 && to == from.end_of_month
     return from.year.to_s if from == from.beginning_of_year && to == from.end_of_year
+
     "#{I18n.l(from)} – #{I18n.l(to)}"
   end
 end

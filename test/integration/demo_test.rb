@@ -1,13 +1,10 @@
 require "test_helper"
 
 class DemoTest < ActionDispatch::IntegrationTest
-  setup { @backups = Dir.glob(Backup::DIR.join("*")) }
-
-  teardown { (Dir.glob(Backup::DIR.join("*")) - @backups).each { |path| FileUtils.rm_rf(path) } }
-
   Demo::LOCALES.each_key do |locale|
     test "#{locale} demo shows every kind of value, block and filter, and every page renders" do
       Demo.load(locale, scale: 0.15)
+
       assert_equal 9, MetaTable.count
       assert_equal FieldType::TYPES.sort, MetaField.distinct.pluck(:field_type).sort
       assert_equal(
@@ -17,13 +14,14 @@ class DemoTest < ActionDispatch::IntegrationTest
       assert_equal Widget::KINDS.sort, Widget.distinct.pluck(:kind).sort
       assert_equal Page::VISIBILITIES.sort, Page.distinct.pluck(:visibility).sort
       assert Page.exists?(in_menu: false)
-      assert Page.where.not(period: nil).exists?
-      ops = Widget.all.flat_map(&:filters).map { |f| f["op"] }.uniq
+      assert_predicate Page.where.not(period: nil), :exists?
+      ops = Widget.all.flat_map(&:filters).pluck("op").uniq
+
       %w[eq ne gt empty within].each { |op| assert_includes ops, op }
-      assert Widget.where(kind: "image").any? { |w| w.image.attached? }
+      assert(Widget.where(kind: "image").any? { |w| w.image.attached? })
       assert Widget.all.any?(&:only_mine?)
       assert Widget.all.any?(&:compare?)
-      assert Widget.all.any? { |w| w.series_field }
+      assert(Widget.all.any?(&:series_field))
       assert_equal DataMode::METABLE, DataMode.current
       assert_equal %w[apply revert], Activity.where(subject: "database").order(:id).pluck(:action)
       assert Activity.exists?(action: "restore")
@@ -36,6 +34,7 @@ class DemoTest < ActionDispatch::IntegrationTest
       sign_in_as user
       Page.ordered.each do |page|
         get app_page_path(page)
+
         assert_response(page.visible_to?(user) ? :success : :not_found)
       end
 
@@ -43,20 +42,26 @@ class DemoTest < ActionDispatch::IntegrationTest
       sign_in_as User.find_by!(email_address: "manager@metable.local")
       Page.ordered.each do |page|
         get app_page_path(page)
+
         assert_response :success
         get app_page_path(page, period: "year") if page.period
+
         assert_response :success
         get builder_studio_page_path(page)
+
         assert_response :success
       end
 
       stat = Widget.where(kind: "stat").joins(:page).find { |w| w.page.period.present? }
       get app_widget_records_path(stat.page, stat, period: "quarter")
+
       assert_response :success
       MetaTable.find_each do |table|
         get studio_entities_path(entity: table.id)
+
         assert_response :success
         get studio_entity_records_path(table)
+
         assert_response :success
       end
 
@@ -64,6 +69,7 @@ class DemoTest < ActionDispatch::IntegrationTest
           path
         |
         get path
+
         assert_response :success
       end
     end

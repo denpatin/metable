@@ -57,10 +57,10 @@ module CatalogTestHelper
 
   def connection = ActiveRecord::Base.lease_connection
 
-  def queries
+  def queries(&)
     count = 0
     counter = -> (_, _, _, _, payload) { count += 1 unless %w[SCHEMA TRANSACTION].include?(payload[:name]) }
-    ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { yield }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &)
     count
   end
 end

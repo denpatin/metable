@@ -1,10 +1,10 @@
 module Demo
   class Housing < Workspace
-    LOCALE = "ru"
-    TIME_ZONE = "Europe/Moscow"
-    ACCENT = "#0f766e"
+    LOCALE = "ru".freeze
+    TIME_ZONE = "Europe/Moscow".freeze
+    ACCENT = "#0f766e".freeze
     START = 330
-    WIKI = "https://thumb.wikimedia.org/wikipedia/commons/thumb"
+    WIKI = "https://thumb.wikimedia.org/wikipedia/commons/thumb".freeze
     PHOTOS = {
       prosvet: "#{WIKI}/f/f6/Saint_Petersburg_Prospekt_Prosvescheniya_2025-03_1742061597.jpg/" \
         "960px-Saint_Petersburg_Prospekt_Prosvescheniya_2025-03_1742061597.jpg",
@@ -22,11 +22,12 @@ module Demo
       metro: "#{WIKI}/7/77/0392Aa._Prospekt_Prosveshcheniya_metro_station.jpg/" \
         "960px-0392Aa._Prospekt_Prosveshcheniya_metro_station.jpg"
     }.freeze
-    WEATHER = "https://api.open-meteo.com/v1/forecast?latitude=60.05&longitude=30.33&current_weather=true"
-    RATES = "https://open.er-api.com/v6/latest/USD"
+    WEATHER = "https://api.open-meteo.com/v1/forecast?latitude=60.05&longitude=30.33&current_weather=true".freeze
+    RATES = "https://open.er-api.com/v6/latest/USD".freeze
     LOGO = <<~SVG
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f766e"/><path d="M14 31 32 15l18 16v19H14z" fill="#ccfbf1"/><path d="M27 50V37h10v13z" fill="#0f766e"/><path d="M20 30h6v6h-6zm18 0h6v6h-6z" fill="#0f766e"/></svg>
     SVG
+      .freeze
     CATEGORIES = [
       "Сантехника",
       "Электрика",
@@ -38,7 +39,7 @@ module Demo
       "Окна и двери",
       "Прочее"
     ].freeze
-    URGENCY = ["Обычная", "Срочная", "Аварийная"].freeze
+    URGENCY = %w[Обычная Срочная Аварийная].freeze
     STATUSES = ["Новая", "Назначена", "В работе", "Выполнена", "Отклонена"].freeze
     POSITIONS = [
       "Директор",
@@ -58,12 +59,12 @@ module Demo
       "Лифты",
       "Сварка"
     ].freeze
-    METERS = ["ХВС", "ГВС", "Электричество", "Отопление", "Газ"].freeze
+    METERS = %w[ХВС ГВС Электричество Отопление Газ].freeze
     RESOURCES = ["ХВС", "ГВС", "Электричество день", "Электричество ночь"].freeze
-    WAYS = ["Приложение", "Сайт", "Телефон", "Лично"].freeze
-    PAY_WAYS = ["Онлайн", "Банк", "Госуслуги", "Касса"].freeze
-    OWNERSHIP = ["Частная", "Муниципальная", "Аренда"].freeze
-    SERIES = ["Панельный", "Кирпичный", "Монолитный", "Сталинский"].freeze
+    WAYS = %w[Приложение Сайт Телефон Лично].freeze
+    PAY_WAYS = %w[Онлайн Банк Госуслуги Касса].freeze
+    OWNERSHIP = %w[Частная Муниципальная Аренда].freeze
+    SERIES = %w[Панельный Кирпичный Монолитный Сталинский].freeze
     SERVICES = [
       "Лифты",
       "Вывоз мусора",
@@ -74,7 +75,7 @@ module Demo
       "Дезинсекция",
       "Вентиляция"
     ].freeze
-    FORMS = ["Очная", "Заочная", "Очно-заочная"].freeze
+    FORMS = %w[Очная Заочная Очно-заочная].freeze
     MALE = %w[
       Александр
       Дмитрий
@@ -240,13 +241,6 @@ module Demo
       "дубликат заявки",
       "заявитель отказался от визита"
     ].freeze
-    RATE_NOTES = [
-      "Быстро и аккуратно",
-      "Пришли с опозданием на час",
-      "Всё сделали, но остался мусор",
-      "Спасибо, всё отлично"
-    ].freeze
-
     def build
       company(
         name: "Северный квартал",
@@ -776,13 +770,18 @@ module Demo
       @flat_info = {}
       @house_info.each_with_index do |(house_key, info), h|
         per_entrance = (info[:flats] / info[:entrances].to_f).ceil
-        meters = ["ХВС", "ГВС", "Электричество"]
+        meters = %w[ХВС ГВС Электричество]
         meters << "Отопление" if info[:heating]
         meters << "Газ" if info[:gas]
         n(info[:sample]).times do |i|
-          number = i * (info[:flats] / n(info[:sample])) + 1 + @random.rand(3)
+          number = (i * (info[:flats] / n(info[:sample]))) + 1 + @random.rand(3)
           rooms = weighted([[1, 35], [2, 40], [3, 22], [4, 3]])
-          area = {1 => between(310, 380), 2 => between(440, 560), 3 => between(600, 780), 4 => between(820, 980)}[rooms] /
+          area = {
+            1 => between(310, 380),
+            2 => between(440, 560),
+            3 => between(600, 780),
+            4 => between(820, 980)
+          }[rooms] /
             10.0
           debt = weighted([[0, 70], [money(1000, 8000, 10), 20], [money(10_000, 45_000, 10), 10]])
           row = add(
@@ -792,8 +791,8 @@ module Demo
             {
               "Номер" => number.to_s,
               "Дом" => house_key,
-              "Подъезд" => (number - 1) / per_entrance + 1,
-              "Этаж" => ((number - 1) % per_entrance) / 4 + 1,
+              "Подъезд" => ((number - 1) / per_entrance) + 1,
+              "Этаж" => (((number - 1) % per_entrance) / 4) + 1,
               "Комнат" => rooms,
               "Площадь, м²" => area,
               "Лицевой счёт" => format("7801-%d%04d", h + 1, number),
@@ -802,13 +801,17 @@ module Demo
               "Собственность" => weighted(
                 [["Частная", 80], ["Муниципальная", 12], ["Аренда", 8]]
               ),
-              "Примечания" => (chance(0.08) ? pick(
-                [
-                  "Сдаётся, связь через собственника",
-                  "Ремонт до конца октября",
-                  "Ключи от щитка у консьержа"
-                ]
-              ) : nil)
+              "Примечания" => (
+                if chance(0.08)
+                  pick(
+                    [
+                      "Сдаётся, связь через собственника",
+                      "Ремонт до конца октября",
+                      "Ключи от щитка у консьержа"
+                    ]
+                  )
+                end
+              )
             }
           )
           @flat_keys << row.key
@@ -821,34 +824,45 @@ module Demo
       @flat_residents = Hash.new { |hash, key| hash[key] = [] }
       @flat_keys.each_with_index do |flat_key, i|
         next if chance(0.15)
+
         count = chance(0.25) ? 2 : 1
         count.times do |j|
           moved = today - START - 5 + (i % 40)
           row = add(
             @residents,
             (i.even? ? @marina : @olga),
-            at(moved, 11, (i * 3 + j) % 60),
+            at(moved, 11, ((i * 3) + j) % 60),
             {
               "ФИО" => full_name,
               "Квартира" => flat_key,
-              "Телефон" => (chance(0.9) ? format(
-                "+7 921 %03d-%02d-%02d",
-                between(100, 999),
-                between(10, 99),
-                between(10, 99)
-              ) : nil),
-              "Email" => (chance(0.5) ? "#{Identifier.from(@last_name, fallback: "resident")}#{between(70, 99)}@example.com" : nil),
+              "Телефон" => (
+                if chance(0.9)
+                  format(
+                    "+7 921 %03d-%02d-%02d",
+                    between(100, 999),
+                    between(10, 99),
+                    between(10, 99)
+                  )
+                end
+              ),
+              "Email" => (
+                "#{Identifier.from(@last_name, fallback: "resident")}#{between(70, 99)}@example.com" if chance(0.5)
+              ),
               "Дата рождения" => Date.new(between(1945, 2002), between(1, 12), between(1, 28)),
               "Собственник" => j.zero? && chance(0.85),
               "Льгота" => weighted([[nil, 85], [30, 10], [50, 5]]),
               "Проживает с" => Date.new(between(2004, 2025), between(1, 12), between(1, 28)),
-              "Примечания" => (chance(0.06) ? pick(
-                [
-                  "Ключи от подвала",
-                  "Просит звонить после 18:00",
-                  "Старший по подъезду"
-                ]
-              ) : nil)
+              "Примечания" => (
+                if chance(0.06)
+                  pick(
+                    [
+                      "Ключи от подвала",
+                      "Просит звонить после 18:00",
+                      "Старший по подъезду"
+                    ]
+                  )
+                end
+              )
             }
           )
           @flat_residents[flat_key] << row.key
@@ -860,8 +874,13 @@ module Demo
       female = chance(0.55)
       first = pick(female ? FEMALE : MALE)
       father = pick(FATHERS)
-      patronymic = father.end_with?("й") ? father.chop + (female ? "евна" : "евич") : father +
-        (female ? "овна" : "ович")
+      patronymic = if father.end_with?("й")
+        father.chop + (female ? "евна" : "евич")
+      else
+        father +
+          (female ? "овна" : "ович")
+      end
+
       @last_name = pick(SURNAMES)
       "#{@last_name}#{"а" if female} #{first} #{patronymic}"
     end
@@ -962,7 +981,7 @@ module Demo
         [
           "Вента-Климат",
           "7803990017",
-          ["Вентиляция", "Кровля"],
+          %w[Вентиляция Кровля],
           "Павел Жуков",
           "09",
           today + 150,
@@ -1192,7 +1211,7 @@ module Demo
           "Всего голосов: #{total}, приняли участие: #{yes + no}, кворум #{quorum} %",
           "За: #{yes}, против: #{no}",
           "",
-          "Решение принято#{yes > no ? "" : " не было"}. Протокол передан в ГИС ЖКХ в течение пяти рабочих дней.",
+          "Решение принято#{" не было" unless yes > no}. Протокол передан в ГИС ЖКХ в течение пяти рабочих дней.",
           "Секретарь собрания: Ефимова М. А."
         ]
       )
@@ -1200,7 +1219,7 @@ module Demo
 
     def requests
       @request_counter = 0
-      (today - START..today).each do |day|
+      ((today - START)..today).each do |day|
         expected = (0.75 + (winter?(day) ? 0.45 : 0)) * scale
         count = expected.floor + (chance(expected - expected.floor) ? 1 : 0)
         count.times do |i|
@@ -1228,7 +1247,7 @@ module Demo
       planned = day + {"Аварийная" => 0, "Срочная" => 1, "Обычная" => between(2, 4)}[urgency]
       worker = worker_for(category)
       number = format("З-%s-%04d", day.strftime("%y"), @request_counter)
-      paid = chance(0.3) && !["Лифт", "Уборка", "Кровля"].include?(category)
+      paid = chance(0.3) && %w[Лифт Уборка Кровля].exclude?(category)
       photo = if chance(0.25)
         attach(
           @requests,
@@ -1275,9 +1294,19 @@ module Demo
         return
       end
 
-      assigned = created.hour >= 17 || created.saturday? || created.sunday? ? at(created.to_date + 1, 9, between(5, 55)) : created +
-        between(10, 90).minutes
+      assigned = if created.hour >= 17 || created.saturday? || created.sunday?
+        at(
+          created.to_date + 1,
+          9,
+          between(5, 55)
+        )
+      else
+        created +
+          between(10, 90).minutes
+      end
+
       return if assigned > now
+
       change(
         @requests,
         row.key,
@@ -1287,9 +1316,11 @@ module Demo
       )
       started = [at(planned, between(9, 16), between(0, 59)), assigned + 20.minutes].max
       return if started > now
+
       change(@requests, row.key, worker.first, started, {"Статус" => "В работе"})
       done = started + between(1, 5).hours
       return if done > now
+
       attrs = {"Статус" => "Выполнена", "Выполнена" => done.to_date}
       if paid
         attrs["Стоимость"] = money(500, 6500, 50)
@@ -1314,6 +1345,7 @@ module Demo
       change(@requests, row.key, worker.first, done, attrs)
       rated = at(done.to_date + 1, 11, between(0, 59))
       return if rated > now || chance(0.35)
+
       score = weighted([[5, 55], [4, 30], [3, 10], [2, 4], [1, 1]])
       change(@requests, row.key, @marina, rated, {"Оценка" => score})
     end
@@ -1343,6 +1375,7 @@ module Demo
         months.each do |month|
           day = month + between(0, 24)
           next if day > today || day < today - START
+
           resources.each_with_index do |resource, j|
             previous = levels[resource]
             usage = {
@@ -1354,7 +1387,13 @@ module Demo
             way = weighted([["Приложение", 55], ["Сайт", 15], ["Телефон", 20], ["Лично", 10]])
             add(
               @readings,
-              (way == "Телефон" || way == "Лично" ? (day >= today - 60 && i.odd? ? @james : @marina) : @marina),
+              (
+                if %w[Телефон Лично].include?(way)
+                  day >= today - 60 && i.odd? ? @james : @marina
+                else
+                  @marina
+                end
+              ),
               at(day, 9 + j, (i * 7) % 60),
               {
                 "Счётчик" => "#{resource} · #{flat[:house]}, кв. #{flat[:number]}",
@@ -1380,6 +1419,7 @@ module Demo
         months.each do |month|
           day = month + between(0, 27)
           next if day > today || day < today - START
+
           due = (flat[:area] * flat[:tariff]).round(2)
           partial = chance(0.1)
           amount = partial ? (due / 2).round(2) : due
@@ -1467,15 +1507,15 @@ module Demo
           "Примечания" => "С июня ведут дворы всех шести домов. Замечаний за лето не было."
         }
       )
-      if @flat_residents[@flat_keys[1]].any?
-        change(
-          @residents,
-          @flat_residents[@flat_keys[1]].first,
-          @marina,
-          at(today, 9, 12),
-          {"Телефон" => "+7 921 555-12-34"}
-        )
-      end
+      return unless @flat_residents[@flat_keys[1]].any?
+
+      change(
+        @residents,
+        @flat_residents[@flat_keys[1]].first,
+        @marina,
+        at(today, 9, 12),
+        {"Телефон" => "+7 921 555-12-34"}
+      )
     end
 
     def pages
@@ -1490,7 +1530,7 @@ module Demo
           @requests,
           w: 4,
           title: "Новые заявки",
-          filters: [["Статус", "eq", "Новая"]],
+          filters: [%w[Статус eq Новая]],
           date: :none
         )
         p.stat(
@@ -1498,9 +1538,9 @@ module Demo
           w: 4,
           title: "Аварийные в работе",
           filters: [
-            ["Срочность", "eq", "Аварийная"],
-            ["Статус", "ne", "Выполнена"],
-            ["Статус", "ne", "Отклонена"]
+            %w[Срочность eq Аварийная],
+            %w[Статус ne Выполнена],
+            %w[Статус ne Отклонена]
           ],
           date: :none
         )
@@ -1529,7 +1569,7 @@ module Demo
             "Плановая дата",
             "Визит с"
           ],
-          filters: [["Статус", "ne", "Выполнена"], ["Статус", "ne", "Отклонена"]],
+          filters: [%w[Статус ne Выполнена], %w[Статус ne Отклонена]],
           sort: "Плановая дата",
           dir: "asc",
           per: 8,
@@ -1576,7 +1616,7 @@ module Demo
           w: 8,
           h: 5,
           title: "Выполнено за период",
-          filters: [["Статус", "eq", "Выполнена"]],
+          filters: [%w[Статус eq Выполнена]],
           date: "Выполнена",
           compare: true
         )
@@ -1603,7 +1643,7 @@ module Demo
           @requests,
           w: 6,
           title: "Выполнено",
-          filters: [["Статус", "eq", "Выполнена"]],
+          filters: [%w[Статус eq Выполнена]],
           date: "Выполнена",
           compare: true
         )
@@ -1622,7 +1662,7 @@ module Demo
           title: "Платные работы",
           aggregate: "sum",
           field: "Стоимость",
-          filters: [["Платная", "eq", "true"]],
+          filters: [%w[Платная eq true]],
           date: "Выполнена",
           compare: true
         )
@@ -1707,7 +1747,7 @@ module Demo
         p.stat(@houses, w: 6, title: "Домов")
         p.stat(@flats, w: 6, title: "Квартир в учёте")
         p.stat(@flats, w: 6, title: "Общий долг", aggregate: "sum", field: "Долг")
-        p.stat(@flats, w: 6, title: "Должников", filters: [["Долг", "gt", "0"]])
+        p.stat(@flats, w: 6, title: "Должников", filters: [%w[Долг gt 0]])
         p.row
         p.table(
           @houses,
@@ -1786,9 +1826,9 @@ module Demo
           @residents,
           w: 6,
           title: "Собственников",
-          filters: [["Собственник", "eq", "true"]]
+          filters: [%w[Собственник eq true]]
         )
-        p.stat(@residents, w: 6, title: "Со льготой", filters: [["Льгота", "gt", "0"]])
+        p.stat(@residents, w: 6, title: "Со льготой", filters: [%w[Льгота gt 0]])
         p.stat(@residents, w: 6, title: "Без телефона", filters: [["Телефон", "empty", ""]])
         p.row
         p.table(
@@ -1857,15 +1897,15 @@ module Demo
           w: 8,
           h: 13,
           title: "Передать показания",
-          columns: [
-            "Счётчик",
-            "Квартира",
-            "Дата",
-            "Ресурс",
-            "Предыдущее",
-            "Текущее",
-            "Передал",
-            "Способ"
+          columns: %w[
+            Счётчик
+            Квартира
+            Дата
+            Ресурс
+            Предыдущее
+            Текущее
+            Передал
+            Способ
           ],
           submit: "Передать",
           success: "Показания приняты"
@@ -1875,16 +1915,16 @@ module Demo
           w: 16,
           h: 13,
           title: "Показания за период",
-          columns: [
-            "Счётчик",
-            "Дата",
-            "Ресурс",
-            "Предыдущее",
-            "Текущее",
-            "Расход",
-            "Передал",
-            "Способ",
-            "Проверено"
+          columns: %w[
+            Счётчик
+            Дата
+            Ресурс
+            Предыдущее
+            Текущее
+            Расход
+            Передал
+            Способ
+            Проверено
           ],
           sort: "Дата",
           dir: "desc",
@@ -1902,7 +1942,7 @@ module Demo
           w: 6,
           h: 8,
           title: "Не проверено",
-          filters: [["Проверено", "ne", "true"]],
+          filters: [%w[Проверено ne true]],
           date: :none
         )
         p.pivot(
@@ -1921,7 +1961,7 @@ module Demo
           h: 8,
           title: "Мои показания",
           mine: true,
-          columns: ["Счётчик", "Дата", "Ресурс", "Текущее", "Расход"],
+          columns: %w[Счётчик Дата Ресурс Текущее Расход],
           per: 5,
           create: false,
           edit: true,
@@ -1958,7 +1998,7 @@ module Demo
           title: "Не проведено",
           aggregate: "sum",
           field: "Сумма",
-          filters: [["Проведён", "ne", "true"]],
+          filters: [%w[Проведён ne true]],
           date: :none
         )
         p.row
@@ -2049,18 +2089,18 @@ module Demo
           w: 16,
           h: 12,
           title: "Общие собрания собственников",
-          columns: [
-            "Тема",
-            "Дом",
-            "Дата",
-            "Начало",
-            "Форма",
-            "Кворум",
-            "За",
-            "Против",
-            "Проголосовало",
-            "Состоялось",
-            "Протокол"
+          columns: %w[
+            Тема
+            Дом
+            Дата
+            Начало
+            Форма
+            Кворум
+            За
+            Против
+            Проголосовало
+            Состоялось
+            Протокол
           ],
           sort: "Дата",
           dir: "desc",
@@ -2075,27 +2115,27 @@ module Demo
           w: 8,
           h: 12,
           title: "Запланировать собрание",
-          columns: [
-            "Тема",
-            "Дом",
-            "Дата",
-            "Начало",
-            "Форма",
-            "Повестка",
-            "Инициатор"
+          columns: %w[
+            Тема
+            Дом
+            Дата
+            Начало
+            Форма
+            Повестка
+            Инициатор
           ],
           submit: "Запланировать",
           success: "Собрание добавлено в план"
         )
         p.row
-        p.stat(@meetings, w: 6, title: "Состоялось", filters: [["Состоялось", "eq", "true"]])
+        p.stat(@meetings, w: 6, title: "Состоялось", filters: [%w[Состоялось eq true]])
         p.stat(
           @meetings,
           w: 6,
           title: "Средний кворум",
           aggregate: "avg",
           field: "Кворум",
-          filters: [["Состоялось", "eq", "true"]]
+          filters: [%w[Состоялось eq true]]
         )
         p.text(
           w: 12,
@@ -2106,7 +2146,7 @@ module Demo
       end
 
       page("Подрядчики", slug: "contractors", visibility: "managers") do |p|
-        p.stat(@contractors, w: 6, title: "Действующих", filters: [["Действующий", "eq", "true"]])
+        p.stat(@contractors, w: 6, title: "Действующих", filters: [%w[Действующий eq true]])
         p.stat(
           @contractors,
           w: 6,
@@ -2119,7 +2159,7 @@ module Demo
           title: "Сумма договоров в год",
           aggregate: "sum",
           field: "Сумма договора",
-          filters: [["Действующий", "eq", "true"]]
+          filters: [%w[Действующий eq true]]
         )
         p.stat(@contractors, w: 6, title: "Средняя оценка", aggregate: "avg", field: "Оценка")
         p.row
@@ -2175,7 +2215,7 @@ module Demo
           @requests,
           w: 6,
           title: "Аварийных",
-          filters: [["Срочность", "eq", "Аварийная"]],
+          filters: [%w[Срочность eq Аварийная]],
           date: "Создана",
           compare: true
         )
@@ -2238,7 +2278,7 @@ module Demo
           group: "Категория",
           aggregate: "sum",
           field: "Стоимость",
-          filters: [["Платная", "eq", "true"]],
+          filters: [%w[Платная eq true]],
           date: "Выполнена"
         )
         p.row
@@ -2258,15 +2298,15 @@ module Demo
           w: 16,
           h: 10,
           title: "Самые дорогие работы",
-          columns: [
-            "Номер",
-            "Квартира",
-            "Категория",
-            "Исполнитель",
-            "Выполнена",
-            "Стоимость",
-            "Оценка",
-            "Вложения"
+          columns: %w[
+            Номер
+            Квартира
+            Категория
+            Исполнитель
+            Выполнена
+            Стоимость
+            Оценка
+            Вложения
           ],
           sort: "Стоимость",
           dir: "desc",
@@ -2276,7 +2316,7 @@ module Demo
           delete: false,
           search: false,
           date: "Выполнена",
-          filters: [["Платная", "eq", "true"]]
+          filters: [%w[Платная eq true]]
         )
         p.row
         p.stat(

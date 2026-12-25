@@ -97,9 +97,11 @@ class WidgetsFlowTest < ActionDispatch::IntegrationTest
   test "a widget can be fetched alone for refresh" do
     sign_in_as users(:member)
     get app_widget_path(@page, @chart)
+
     assert_response :success
     assert_select "turbo-frame##{dom_id(@chart)} svg"
     get app_widget_path(@page, @page.widgets.find_by(kind: "image"))
+
     assert_select "img"
   end
 
@@ -116,6 +118,7 @@ class WidgetsFlowTest < ActionDispatch::IntegrationTest
     sign_in_as users(:manager)
     post studio_page_widgets_path(@page, kind: "chart")
     widget = @page.widgets.last
+
     assert_equal [12, 10], [widget.w, widget.h]
     patch(
       studio_page_widget_path(@page, widget),
@@ -133,6 +136,7 @@ class WidgetsFlowTest < ActionDispatch::IntegrationTest
       }
     )
     widget.reload
+
     assert_equal "pie", widget.chart_type
     assert_equal field(@books, "genre"), widget.group_field
     assert_equal 5, widget.limit
@@ -144,8 +148,10 @@ class WidgetsFlowTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "select[name='settings[path]'] option[value='rates.EUR']"
     get builder_studio_page_path(@page, widget: widget.id)
+
     assert_select "select[name='settings[chart_type]'] option[selected][value=pie]"
     post studio_page_widgets_path(@page, kind: "link")
+
     assert_equal "link", @page.widgets.last.kind
   end
 
@@ -164,7 +170,8 @@ class WidgetsFlowTest < ActionDispatch::IntegrationTest
       }
     )
     doubled = @books.fields.reload.last
-    assert doubled.computed?
+
+    assert_predicate doubled, :computed?
     table = @page
       .widgets
       .create!(
@@ -178,13 +185,16 @@ class WidgetsFlowTest < ActionDispatch::IntegrationTest
       )
     form = @page.widgets.create!(kind: "form", meta_table: @books, x: 0, y: 26, w: 6, h: 6, settings: {})
     get app_page_path(@page)
+
     assert_select "th", text: "Doubled"
     assert_select "td", text: "2,450"
     assert_select "input[name='record[doubled]']", count: 0
     assert_not_includes form.fields, doubled
     get app_widget_edit_record_path(@page, table, @data[:war].key)
+
     assert_select "label", text: /Doubled/, count: 0
     get studio_entities_path(entity: @books.id)
+
     assert_select "span", text: "calculated: Pages times 2"
   end
 end

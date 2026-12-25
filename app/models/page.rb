@@ -4,7 +4,7 @@ class Page < ApplicationRecord
   VISIBILITIES = %w[users managers].freeze
   AUDIT_IGNORE = %w[position].freeze
 
-  has_many :widgets, -> { order(:y, :x, :id) }, dependent: :destroy
+  has_many :widgets, -> { order(:y, :x, :id) }, inverse_of: :page, dependent: :destroy
 
   before_validation :derive_slug, :assign_position
   validates :title, presence: true
@@ -36,9 +36,9 @@ class Page < ApplicationRecord
 
   def derive_slug
     self.slug = Identifier.from(title, fallback: "page").tr("_", "-") if slug.blank?
-    if new_record? || will_save_change_to_slug?
-      self.slug = Identifier.unique(slug, taken: Page.where.not(id: id).pluck(:slug))
-    end
+    return unless new_record? || will_save_change_to_slug?
+
+    self.slug = Identifier.unique(slug, taken: Page.where.not(id: id).pluck(:slug))
   end
 
   def assign_position

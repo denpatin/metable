@@ -27,6 +27,8 @@ ul class="card divide-y divide-zinc-100"
           = time_ago(activity.created_at)
           - if activity.undoable?
             div class="mt-1"
-              = button_to (activity.action == "destroy" ? t("activity.restore") : t("activity.undo")), undo_studio_activity_path(activity), class: "btn btn-sm", form: { data: { turbo_confirm: activity.action == "destroy" ? t("activity.confirm_restore") : t("activity.confirm_undo") } }
+              = button_to (activity.action == "destroy" ? t("activity.restore") : t("activity.undo")), undo_studio_activity_path(activity),
+                class: "btn btn-sm",
+                form: {data: {turbo_confirm: activity.action == "destroy" ? t("activity.confirm_restore") : t("activity.confirm_undo")}}
   - if activities.empty?
     li class="muted px-5 py-8 text-center" = t("activity.nothing")

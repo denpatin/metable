@@ -8,9 +8,9 @@ export default class extends Controller {
   }
 
   update() {
-    const value = this.sourceTarget.value
-    this.panelTargets.forEach((panel) => {
+    const { value } = this.sourceTarget
+    for (const panel of this.panelTargets) {
       panel.hidden = !panel.dataset.revealWhen.split(" ").includes(value)
-    })
+    }
   }
 }

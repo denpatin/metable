@@ -9,18 +9,20 @@ div class="mx-auto max-w-5xl space-y-5"
       li class="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3"
         span class="flex shrink-0 gap-0.5"
           = button_to "↑", move_studio_page_path(page, direction: "up"), method: :patch, class: "btn btn-ghost btn-sm", disabled: i.zero?
-          = button_to "↓", move_studio_page_path(page, direction: "down"), method: :patch, class: "btn btn-ghost btn-sm", disabled: i == @pages.size - 1
+          = button_to "↓", move_studio_page_path(page, direction: "down"), method: :patch, class: "btn btn-ghost btn-sm",
+            disabled: i == @pages.size - 1
         div class="min-w-0 flex-1 basis-60"
           = link_to page.title, builder_studio_page_path(page), class: "font-medium hover:underline"
           span class="muted ml-2 whitespace-nowrap" = "/app/#{page.slug} · #{t("pages.widgets_count", count: page.widgets.size)}"
         div class="flex flex-wrap items-center gap-2"
-          = form_with model: page, url: studio_page_path(page), class: "flex items-center gap-3", data: { controller: "autosubmit" } do |f|
-            = f.select :visibility, Page.visibility_options, {}, class: "input h-9 w-auto py-0 text-sm", data: { action: "autosubmit#submit" }
+          = form_with model: page, url: studio_page_path(page), class: "flex items-center gap-3", data: {controller: "autosubmit"} do |f|
+            = f.select :visibility, Page.visibility_options, {}, class: "input h-9 w-auto py-0 text-sm", data: {action: "autosubmit#submit"}
             label class="flex items-center gap-2 whitespace-nowrap text-sm text-zinc-600"
-              = f.check_box :in_menu, class: "checkbox", data: { action: "autosubmit#submit" }
+              = f.check_box :in_menu, class: "checkbox", data: {action: "autosubmit#submit"}
               = t("pages.in_menu")
           = link_to t("pages.design"), builder_studio_page_path(page), class: "btn btn-sm"
           = link_to t("pages.open"), app_page_path(page), class: "btn btn-sm"
-          = button_to t("pages.delete"), studio_page_path(page), method: :delete, form: { data: { turbo_confirm: t("pages.confirm_delete", name: page.title) } }, class: "btn btn-danger btn-sm"
+          = button_to t("pages.delete"), studio_page_path(page), method: :delete,
+            form: {data: {turbo_confirm: t("pages.confirm_delete", name: page.title)}}, class: "btn btn-danger btn-sm"
     - if @pages.empty?
       li class="muted px-4 py-8 text-center" = t("pages.empty")

@@ -1,3 +1,5 @@
+require "prosopite/middleware/rack"
+
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
@@ -19,10 +21,15 @@ Rails.application.configure do
 
   config.cache_store = :memory_store
   config.active_storage.service = :local
+  config.active_job.queue_adapter = ActiveJob::QueueAdapters::AsyncAdapter.new(max_threads: 2)
 
   config.active_support.deprecation = :log
 
   config.active_record.migration_error = :page_load
+
+  config.middleware.use(Prosopite::Middleware::Rack)
+
+  config.i18n.raise_on_missing_translations = true
 
   config.active_record.verbose_query_logs = true
 

@@ -1,5 +1,7 @@
 module Studio
   class PagesController < BaseController
+    include RendersPages
+
     before_action :set_page, except: %i[index create]
 
     def index
@@ -9,9 +11,9 @@ module Studio
 
     def create
       page = Page.new(page_params)
-      persist(page, notice: t("flash.created", name: page.title), on_failure: studio_pages_path) {
+      persist(page, notice: t("flash.created", name: page.title), on_failure: studio_pages_path) do
         builder_studio_page_path(page)
-      }
+      end
     end
 
     def update
@@ -31,16 +33,14 @@ module Studio
 
     def builder
       @tables = MetaTable.includes(:fields).order(:id).to_a
-      @widgets = @page.widgets.includes(meta_table: :fields).to_a
+      @widgets = with_link_pages(@page.widgets.includes({meta_table: :fields}, image_attachment: :blob).to_a)
       @selected = @widgets.find { |w| w.id == params[:widget].to_i }
     end
 
     def layout
+      places = params.expect(widgets: [%i[id x y w h]]).index_by { |place| place[:id].to_i }
       Widget.transaction do
-        params.expect(widgets: [%i[id x y w h]]).each do |item|
-          widget = @page.widgets.find(item[:id])
-          widget.update!(x: item[:x].to_i, y: item[:y].to_i, w: item[:w].to_i, h: item[:h].to_i)
-        end
+        @page.widgets.find(places.keys).each { |widget| widget.update!(places[widget.id].except(:id)) }
       end
 
       head(:no_content)
@@ -48,7 +48,7 @@ module Studio
 
     private
 
-    def set_page = @page = Page.find_by!(slug: params[:id])
+    def set_page = @page = Page.find_by!(slug: params.expect(:id))
 
     def back_or(fallback) = url_from(request.referer) || fallback
 

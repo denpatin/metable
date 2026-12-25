@@ -18,19 +18,18 @@ class PeriodTest < ActiveSupport::TestCase
     assert_nil Period.parse("soon")
     assert_nil Period.parse("2025-13")
     custom = Period.custom("2026-03-10", "2026-03-01")
+
     assert_equal [Date.new(2026, 3, 1), Date.new(2026, 3, 10), "custom"], [custom.from, custom.to, custom.key]
     assert_nil Period.custom("2026-03-01", "")
   end
 
-  test "covers dates and times and reads page params" do
+  test "reads page params" do
     period = Period.bucket("2026-03")
-    assert period.cover?(Date.new(2026, 3, 31))
-    assert period.cover?(Time.zone.local(2026, 3, 31, 23, 59))
-    assert_not period.cover?(Time.zone.local(2026, 4, 1, 0, 0))
-    assert_not period.cover?(nil)
+
     assert_equal "Mar 2026", period.label
     assert_equal "2026", Period.parse("2026").label
     params = ActionController::Parameters.new(period: "custom", from: "2026-01-05", to: "2026-01-09")
+
     assert_equal 5, Period.from_params(params, default: "month").days
     assert_equal "month", Period.from_params(ActionController::Parameters.new(period: "nope"), default: "month").key
     assert_equal "week", Period.from_params(ActionController::Parameters.new(period: "week"), default: "month").key

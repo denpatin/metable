@@ -8,27 +8,31 @@ class WidgetQuery
     @user = user
   end
 
-  def value = @store.aggregate(table, widget.aggregate, widget.aggregate_field, filters: filters)
+  def value = cached(:value) { aggregate(filters) }
 
   def previous
     return nil unless period && widget.compare?
-    @store.aggregate(table, widget.aggregate, widget.aggregate_field, filters: widget.query(period.previous, @user))
+
+    cached(:previous) { aggregate(widget.query(period.previous, @user)) }
   end
 
   def summary
     rows = widget.kind == "pivot" ? widget.row_field : widget.group_field
     return nil if rows.nil?
+
     cols = widget.kind == "pivot" ? widget.col_field : widget.series_field
-    @store.summarize(
-      table,
-      rows,
-      cols,
-      widget.aggregate,
-      widget.aggregate_field,
-      filters: filters,
-      bucket: widget.bucket,
-      limit: widget.limit
-    )
+    cached(:summary) do
+      @store.summarize(
+        table,
+        rows,
+        cols,
+        widget.aggregate,
+        widget.aggregate_field,
+        filters: filters,
+        bucket: widget.bucket,
+        limit: widget.limit
+      )
+    end
   end
 
   def records(page: nil, search: nil)
@@ -58,6 +62,14 @@ class WidgetQuery
   end
 
   private
+
+  def aggregate(filters) = @store.aggregate(table, widget.aggregate, widget.aggregate_field, filters: filters)
+
+  def cached(part, &)
+    scope = [Tenant.current.schema, Activity.latest_id, widget.cache_key_with_version, part]
+    context = [period&.from, period&.to, I18n.locale, Time.zone.name, Date.current, (@user&.id if widget.only_mine?)]
+    Rails.cache.fetch(["widget", *scope, *context], expires_in: 5.minutes, &)
+  end
 
   def table = widget.meta_table
 

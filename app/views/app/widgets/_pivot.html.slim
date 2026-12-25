@@ -25,7 +25,8 @@ div class="flex h-full flex-col"
                 - summary.cols.each do |col|
                   - value = summary.cells[[row.key, col.key]]
                   td class="td text-right tabular-nums" = drill_link(summary_value(widget, value), value && drill.call(row.key, col.key))
-              td class="td text-right font-semibold tabular-nums" = drill_link(summary_value(widget, summary.row_totals[row.key]), drill.call(row.key))
+              td class="td text-right font-semibold tabular-nums" = drill_link(summary_value(widget, summary.row_totals[row.key]),
+                drill.call(row.key))
         tfoot
           tr class="border-t border-zinc-200 bg-zinc-50 font-semibold"
             td class="td" = t("widgets.total")

@@ -1,6 +1,7 @@
 - target = widget.link_page&.visible_to?(Current.user) ? app_page_path(widget.link_page) : widget.setting("href").presence
 div class="flex h-full items-center justify-center p-2"
   - if target
-    = link_to widget.title, target, class: "btn btn-primary h-full w-full truncate", target: (target.start_with?("http") ? "_blank" : nil), rel: (target.start_with?("http") ? "noopener" : nil)
+    = link_to widget.title, target, class: "btn btn-primary h-full w-full truncate", target: (target.start_with?("http") ? "_blank" : nil),
+      rel: (target.start_with?("http") ? "noopener" : nil)
   - else
     span class="muted" = t("widgets.nowhere")

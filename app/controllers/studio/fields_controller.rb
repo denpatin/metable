@@ -8,13 +8,13 @@ module Studio
     end
 
     def update
-      field = @table.fields.find(params[:id])
+      field = @table.fields.find(params.expect(:id))
       field.assign_attributes(field_params)
       persist(field, notice: t("flash.saved")) { studio_entities_path(entity: @table.id) }
     end
 
     def destroy
-      field = @table.fields.find(params[:id])
+      field = @table.fields.find(params.expect(:id))
       field.destroy!
       redirect_to(studio_entities_path(entity: @table.id), notice: t("flash.removed", name: field.label))
     end
@@ -26,22 +26,24 @@ module Studio
 
     private
 
-    def set_table = @table = MetaTable.find(params[:entity_id])
+    def set_table = @table = MetaTable.find(params.expect(:entity_id))
 
-    def field_params = params.expect(
-      meta_field: %i[
-        label
-        name
-        field_type
-        required
-        choices_text
-        target_table_id
-        formula_left
-        formula_op
-        formula_right
-        formula_constant
-        currency
-      ]
-    )
+    def field_params
+      params.expect(
+        meta_field: %i[
+          label
+          name
+          field_type
+          required
+          choices_text
+          target_table_id
+          formula_left
+          formula_op
+          formula_right
+          formula_constant
+          currency
+        ]
+      )
+    end
   end
 end

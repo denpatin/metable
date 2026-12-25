@@ -27,8 +27,9 @@ div class="card overflow-hidden"
             td class="td sticky right-0 whitespace-nowrap bg-white text-right"
               = link_to t("records.edit"), edit_studio_entity_record_path(@table, row.key), class: "link text-sm"
               = link_to t("records.history"), history_studio_entity_record_path(@table, row.key), class: "link ml-3 text-sm"
-              = button_to t("records.delete"), studio_entity_record_path(@table, row.key), method: :delete, class: "link ml-3 text-sm", form: { class: "inline", data: { turbo_confirm: t("records.confirm_delete") } }
+              = button_to t("records.delete"), studio_entity_record_path(@table, row.key), method: :delete, class: "link ml-3 text-sm",
+                form: {class: "inline", data: {turbo_confirm: t("records.confirm_delete")}}
         - if @page.rows.empty?
           tr
             td class="td text-zinc-400" colspan=(@table.fields.size + 2) = t("records.none")
-  = render "shared/pagination", page: @page, url: ->(n) { studio_entity_records_path(@table, page: n, q: params[:q]) }
+  = render "shared/pagination", page: @page, url: -> (n) { studio_entity_records_path(@table, page: n, q: params[:q]) }

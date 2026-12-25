@@ -13,6 +13,7 @@ module Demo
 
     def call
       raise ArgumentError, "the workspace already has things or pages" if MetaTable.exists? || Page.exists?
+
       I18n.with_locale(self.class::LOCALE) do
         Time.use_zone(self.class::TIME_ZONE) do
           @today = Date.current
@@ -53,13 +54,15 @@ module Demo
 
     def company(logo: nil, **attrs)
       Site.update(locale: self.class::LOCALE, **attrs)
-      Setting.set("site_logo", "data:image/svg+xml;base64,#{Base64.strict_encode64(logo)}") if logo
+      Site.store_logo("image/svg+xml", logo) if logo
     end
 
     def person(name, email, role, by: nil, locale: nil)
-      User.find_or_create_by!(email_address: email) do |user|
-        user.assign_attributes(name: name, role: role, password: PASSWORD, created_by: by, locale: locale)
-      end
+      user = User
+        .create_with(name: name, role: role, password: PASSWORD, created_by: by, locale: locale)
+        .find_or_create_by!(email_address: email)
+      Membership.find_or_create_by!(user: user, project_id: Tenant.current.project_id)
+      user
     end
 
     def thing(label)
@@ -103,6 +106,7 @@ module Demo
 
     def result!(table, result)
       raise ArgumentError, "#{table.label}: #{result.errors.map { |k, v| "#{k} #{v}" }.join(", ")}" unless result.ok?
+
       result.row
     end
 
@@ -120,12 +124,14 @@ module Demo
       Uploads.entry(blob)
     end
 
-    def pdf(table, name, title, lines) = attach(
-      table,
-      name,
-      "application/pdf",
-      Assets.pdf(title, lines, accent: self.class::ACCENT)
-    )
+    def pdf(table, name, title, lines)
+      attach(
+        table,
+        name,
+        "application/pdf",
+        Assets.pdf(title, lines, accent: self.class::ACCENT)
+      )
+    end
 
     def png(table, name, data) = attach(table, name, "image/png", data)
 
@@ -168,9 +174,9 @@ module Demo
       end
 
       FieldType::TYPES.each do |type|
-        define_method(type) { |label, arg = nil, required: false, currency: nil|
+        define_method(type) do |label, arg = nil, required: false, currency: nil|
           add(type, label, arg, required, currency)
-        }
+        end
       end
 
       private
@@ -257,9 +263,7 @@ module Demo
           h: h,
           settings: settings(table, options)
         )
-        if upload
-          widget.image.attach(io: StringIO.new(upload.last), filename: upload.first, content_type: "image/png")
-        end
+        widget.image.attach(io: StringIO.new(upload.last), filename: upload.first, content_type: "image/png") if upload
 
         widget
       end

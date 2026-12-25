@@ -5,7 +5,7 @@ module App
     def show
       @page = find_visible_page!(params[:slug])
       @period = page_period(@page)
-      @widget = page_widgets(@page).find { |w| w.id == params[:widget_id].to_i } || raise(ActiveRecord::RecordNotFound)
+      @widget = page_widgets(@page).find(params.expect(:widget_id))
       @form_errors = {}
       @form_values = {}
       render(partial: "app/widgets/frame", locals: {widget: @widget}, layout: false)

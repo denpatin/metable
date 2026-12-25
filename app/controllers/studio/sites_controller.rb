@@ -11,21 +11,23 @@ module Studio
 
     private
 
-    def site_params = params
-      .fetch(:site, {})
-      .permit(
-        :name,
-        :footer,
-        :logo,
-        :remove_logo,
-        :locale,
-        :time_zone,
-        :currency,
-        :accent,
-        :upload_limit,
-        :upload_kinds
-      )
-      .to_h
-      .symbolize_keys
+    def site_params
+      params
+        .fetch(:site, {})
+        .permit(
+          :name,
+          :footer,
+          :logo,
+          :remove_logo,
+          :locale,
+          :time_zone,
+          :currency,
+          :accent,
+          :upload_limit,
+          :upload_kinds
+        )
+        .to_h
+        .symbolize_keys
+    end
   end
 end

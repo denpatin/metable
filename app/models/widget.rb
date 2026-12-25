@@ -33,6 +33,8 @@ class Widget < ApplicationRecord
   belongs_to :meta_table, optional: true
   has_one_attached :image
 
+  attr_writer :link_page
+
   serialize :settings, coder: JSON
 
   validates :kind, inclusion: {in: KINDS}
@@ -72,6 +74,7 @@ class Widget < ApplicationRecord
 
   def fields
     return [] unless meta_table
+
     by_id = meta_table.fields.index_by(&:id)
     field_ids.filter_map { |id| by_id[id] }
   end
@@ -80,6 +83,7 @@ class Widget < ApplicationRecord
 
   def sort
     return nil if setting("sort_field_id").blank?
+
     {"field_id" => setting("sort_field_id").to_i, "dir" => setting("sort_dir") == "asc" ? "asc" : "desc"}
   end
 
@@ -105,6 +109,7 @@ class Widget < ApplicationRecord
     id = setting("date_field_id").to_s
     return nil if id == "none"
     return Store::ADDED if id.blank?
+
     field_by(id)&.then { |f| f.dated? ? f : nil } || Store::ADDED
   end
 
@@ -124,14 +129,18 @@ class Widget < ApplicationRecord
 
   def plain? = frame == "plain"
 
-  def link_page = Page.find_by(slug: setting("page_slug").to_s)
+  def link_page
+    return @link_page if defined?(@link_page)
 
-  def query(period, user = Current.user)
+    @link_page = Page.find_by(slug: setting("page_slug"))
+  end
+
+  def drill_fields = [group_field, series_field, row_field, col_field].compact.uniq
+
+  def query(period, user)
     list = filters.dup
     list << {"field_id" => date_field.id, "op" => "within", "value" => period} if period && date_field
-    if only_mine? && meta_table && user
-      list << {"op" => "mine", "value" => user.id}
-    end
+    list << {"op" => "mine", "value" => user.id} if only_mine? && meta_table && user
 
     list
   end
@@ -150,6 +159,7 @@ class Widget < ApplicationRecord
 
   def field_by(id)
     return Store::ADDED if id.to_s == Store::ADDED.id
+
     id.present? ? meta_table&.fields&.find { |f| f.id == id.to_i } : nil
   end
 
@@ -166,28 +176,35 @@ class Widget < ApplicationRecord
       I18n.t("widgets.defaults.link")
     when "live"
       kind_label
-    when "latest", "people", "timeline"
-      meta_table ? "#{kind_label} · #{meta_table.label}" : kind_label
+    when *JOURNAL
+      [kind_label, meta_table&.label].compact.join(" · ")
+    else
+      meta_table ? data_title : kind_label
+    end
+  end
+
+  def data_title
+    case kind
     when "stat"
-      meta_table ? "#{meta_table.label}: #{self.class.aggregate_label(aggregate)}" : kind_label
+      "#{meta_table.label}: #{self.class.aggregate_label(aggregate)}"
     when "chart", "pivot"
       field = kind == "chart" ? group_field : row_field
-      meta_table ? I18n.t("widgets.defaults.chart", table: meta_table.label, field: field&.label || "…") : kind_label
+      I18n.t("widgets.defaults.chart", table: meta_table.label, field: field&.label || "…")
     else
-      meta_table&.label.to_s
+      meta_table.label
     end
   end
 
   def default_settings
     self.settings ||= {}
-    if kind == "table" && new_record?
-      self.settings = {
-        "per_page" => 10,
-        "can_create" => "true",
-        "can_edit" => "true",
-        "can_delete" => "false",
-        "search" => "true"
-      }.merge(settings)
-    end
+    return unless kind == "table" && new_record?
+
+    self.settings = {
+      "per_page" => 10,
+      "can_create" => "true",
+      "can_edit" => "true",
+      "can_delete" => "false",
+      "search" => "true"
+    }.merge(settings)
   end
 end

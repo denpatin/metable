@@ -1,6 +1,6 @@
 div class="flex min-h-screen items-center justify-center px-6"
   div class="w-full max-w-sm"
-    - if Site.logo
+    - if Site.logo_digest
       img src=logo_path(v: Site.logo_digest) alt="" class="mx-auto mb-4 h-12 w-auto"
     h1 class="page-title text-center" = Site.name
     p class="hint mt-1 text-center" = t("session.subtitle")

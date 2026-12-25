@@ -3,16 +3,21 @@ module Authentication
 
   included do
     before_action :require_authentication
-    helper_method :authenticated?
+    helper_method :authenticated?, :company_home
   end
 
   class_methods do
-    def allow_unauthenticated_access(**options)
-      skip_before_action(:require_authentication, **options)
+    def allow_unauthenticated_access(**)
+      skip_before_action(:require_authentication, **)
     end
   end
 
   private
+
+  def current_company = request.env["metable.company"]
+
+  def company_home = "/#{current_company.slug}/"
+
   def authenticated?
     resume_session
   end
@@ -26,28 +31,35 @@ module Authentication
   end
 
   def find_session_by_cookie
-    Session.eager_load(:user).find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+    Session.entering(session_token)
   end
 
   def request_authentication
-    return redirect_to(new_setup_path) if User.none?
-    session[:return_to_after_authenticating] = request.url
+    return redirect_to(company_home) if in_project? && Session.exists?(token: session_token)
+
+    session[return_key] = request.url
     redirect_to(new_session_path)
   end
 
   def after_authentication_url
-    session.delete(:return_to_after_authenticating) || root_url
+    session.delete(return_key) || root_url
   end
 
   def start_new_session_for(user)
-    user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
-      Current.session = session
-      cookies.signed.permanent[:session_id] = {value: session.id, httponly: true, same_site: :lax}
-    end
+    remember(user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip))
   end
+
+  def remember(session, company: current_company)
+    Current.session = session
+    cookies.signed.permanent[Session.cookie(company.id)] = {value: session.token, httponly: true, same_site: :lax}
+  end
+
+  def session_token = current_company && cookies.signed[Session.cookie(current_company.id)]
+
+  def return_key = "return_to_#{current_company.id}"
 
   def terminate_session
     Current.session.destroy
-    cookies.delete(:session_id)
+    cookies.delete(Session.cookie(current_company.id))
   end
 end

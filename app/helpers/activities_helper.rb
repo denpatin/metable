@@ -31,6 +31,7 @@ module ActivitiesHelper
     return "∅" if raw.nil?
     return raw.to_json.truncate(80) unless raw.is_a?(String)
     return raw.truncate(80) if field.nil?
+
     value = FieldType.cast(field.field_type, raw)
     text = if field.reference?
       store.label_for_key(field.target_table, value).to_s

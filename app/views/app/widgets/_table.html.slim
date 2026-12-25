@@ -1,8 +1,9 @@
-- page_param = "w#{widget.id}_page"
-- q_param = "w#{widget.id}_q"
-- page = widget_query(widget).records(page: params[page_param], search: params[q_param])
-- actions = widget.allows?(:edit) || widget.allows?(:delete)
-- searchable = widget.setting("search").to_s == "true"
+ruby:
+  page_param = "w#{widget.id}_page"
+  q_param = "w#{widget.id}_q"
+  page = widget_query(widget).records(page: params[page_param], search: params[q_param])
+  actions = widget.allows?(:edit) || widget.allows?(:delete)
+  searchable = widget.setting("search").to_s == "true"
 div class="flex h-full flex-col"
   div class="flex flex-wrap items-center gap-3 border-b border-zinc-100 px-4 py-2"
     h3 class="font-semibold" = widget.title
@@ -32,8 +33,9 @@ div class="flex h-full flex-col"
                 - if widget.allows?(:edit)
                   = link_to t("records.edit"), app_widget_edit_record_path(@page, widget, row.key), class: "link text-sm"
                 - if widget.allows?(:delete)
-                  = button_to t("records.delete"), app_widget_record_path(@page, widget, row.key), method: :delete, class: "link ml-2 text-sm", form: { class: "inline", data: { turbo_confirm: t("records.confirm_delete") } }
+                  = button_to t("records.delete"), app_widget_record_path(@page, widget, row.key), method: :delete, class: "link ml-2 text-sm",
+                    form: {class: "inline", data: {turbo_confirm: t("records.confirm_delete")}}
         - if page.rows.empty?
           tr
             td class="td text-zinc-400" colspan=(widget.fields.size + 1) = t("records.none")
-  = render "shared/pagination", page: page, url: ->(n) { app_page_path(@page, request.query_parameters.merge(page_param => n)) }
+  = render "shared/pagination", page: page, url: -> (n) { app_page_path(@page, request.query_parameters.merge(page_param => n)) }

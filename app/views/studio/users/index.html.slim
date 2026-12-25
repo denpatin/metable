@@ -26,7 +26,8 @@ div class="mx-auto max-w-3xl"
             td class="td whitespace-nowrap text-right"
               - if Current.user.can_manage?(user)
                 = link_to t("people.edit"), edit_studio_user_path(user), class: "link text-sm"
-                = button_to t("people.delete"), studio_user_path(user), method: :delete, class: "link ml-3 text-sm", form: { class: "inline", data: { turbo_confirm: t("people.confirm_delete", name: user.name) } }
+                = button_to t("people.delete"), studio_user_path(user), method: :delete, class: "link ml-3 text-sm",
+                  form: {class: "inline", data: {turbo_confirm: t("people.confirm_delete", name: user.name)}}
         - if @users.empty?
           tr
             td class="td text-zinc-400" colspan=5 = t("people.nobody")

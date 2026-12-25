@@ -1,6 +1,7 @@
 module RecordsHelper
   def display_value(field, value)
     return "" if value.nil?
+
     case field.field_type
     when "reference"
       store.label_for_key(field.target_table, value).to_s
@@ -36,11 +37,13 @@ module RecordsHelper
     return Array(value).join(", ") if field.multi_choice?
     return value.is_a?(BigDecimal) ? value.to_s("F") : value.to_s if value.is_a?(Numeric)
     return value.iso8601 if value.is_a?(Date) || value.is_a?(Time)
+
     FieldType.display(field.field_type, value, currency: field.currency)
   end
 
   def input_value(field, value)
     return "" if value.nil?
+
     case field.field_type
     when "datetime"
       value.respond_to?(:strftime) ? value.in_time_zone.strftime("%Y-%m-%dT%H:%M") : value.to_s
@@ -64,6 +67,7 @@ module RecordsHelper
     end
 
     return t("data.summary.money", currency: field.currency) if field.money?
+
     field.type_label
   end
 

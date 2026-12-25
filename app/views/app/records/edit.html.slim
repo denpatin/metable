@@ -1,3 +1,4 @@
 - content_for :title, t("records.edit_title", name: @table.label)
 h2 class="section-title mb-5" = @table.label
-= render "shared/record_form", url: app_widget_record_path(@page, @widget, @row.key), method: :patch, fields: @fields, values: @values, errors: @errors, submit: t("records.save"), back: app_page_path(@page)
+= render "shared/record_form", url: app_widget_record_path(@page, @widget, @row.key), method: :patch, fields: @fields, values: @values,
+  errors: @errors, submit: t("records.save"), back: app_page_path(@page)

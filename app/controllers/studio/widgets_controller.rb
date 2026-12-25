@@ -5,19 +5,14 @@ module Studio
     def create
       widget = @page.widgets.build(kind: params[:kind], meta_table: MetaTable.order(:id).first, **placement)
       widget.meta_table = nil unless widget.bound?
-      persist(widget, notice: t("flash.added", name: widget.kind_label), on_failure: builder_studio_page_path(@page)) {
+      persist(widget, notice: t("flash.added", name: widget.kind_label), on_failure: builder_studio_page_path(@page)) do
         builder_studio_page_path(@page, widget: widget.id)
-      }
+      end
     end
 
     def update
-      widget = @page.widgets.find(params[:id])
-      if widget.bound? && params.dig(:widget, :meta_table_id).present?
-        widget.meta_table_id = params.dig(:widget, :meta_table_id)
-      elsif widget.journal? && params[:widget].respond_to?(:key?) && params[:widget].key?(:meta_table_id)
-        widget.meta_table_id = params.dig(:widget, :meta_table_id).presence
-      end
-
+      widget = @page.widgets.find(params.expect(:id))
+      assign_table(widget, params.dig(:widget, :meta_table_id))
       widget.settings = settings_params
       attach_picture(widget)
       persist(widget, notice: t("flash.saved")) { builder_studio_page_path(@page, widget: widget.id) }
@@ -26,20 +21,28 @@ module Studio
     end
 
     def destroy
-      widget = @page.widgets.find(params[:id])
+      widget = @page.widgets.find(params.expect(:id))
       widget.destroy!
       redirect_to(builder_studio_page_path(@page), notice: t("flash.removed", name: widget.kind_label))
     end
 
     private
 
-    def set_page = @page = Page.find_by!(slug: params[:page_id])
+    def set_page = @page = Page.find_by!(slug: params.expect(:page_id))
+
+    def assign_table(widget, id)
+      return if id.nil? || !(widget.bound? || widget.journal?)
+
+      widget.meta_table_id = id.presence || (widget.meta_table_id if widget.bound?)
+    end
 
     def attach_picture(widget)
       return unless widget.kind == "image"
+
       widget.image.purge_later if params.dig(:widget, :remove_image) == "1" && widget.image.attached?
       upload = params.dig(:widget, :image)
       return if upload.nil?
+
       type = Uploads.check!(upload, types: Uploads::IMAGE_TYPES)
       widget.image.attach(io: upload.tempfile, filename: upload.original_filename, content_type: type, identify: false)
     end
@@ -47,6 +50,7 @@ module Studio
     def placement
       w, h = Widget::SIZES.fetch(params[:kind], [8, 4])
       return {x: 0, y: @page.widgets.map { |i| i.y + i.h }.max || 0, w: w, h: h} if params[:x].blank?
+
       {
         x: params[:x].to_i.clamp(0, Widget::COLUMNS - 1),
         y: [params[:y].to_i, 0].max,
@@ -97,7 +101,7 @@ module Studio
       raw["filters"] = Array(raw["filters"])
         .select { |f| f["field_id"].present? && f["op"].present? }
         .map { |f| (f["op"] == "within" ? f.merge("value" => f["preset"]) : f).except("preset") }
-      raw["field_ids"] = Array(raw["field_ids"]).reject(&:blank?)
+      raw["field_ids"] = Array(raw["field_ids"]).compact_blank
       raw
     end
   end

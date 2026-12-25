@@ -1,6 +1,11 @@
 - content_for :title, t("storage.title")
 = render "studio/nav"
 div class="mx-auto max-w-4xl space-y-6"
+  - if @switch&.active?
+    div class="card p-6"
+      = render "progress", switch: @switch
+  - elsif @switch
+    p class=(@switch.done? ? "alert-ok" : "alert-bad") = @switch.message.presence || t("storage.interrupted")
   div class="card flex items-center justify-between gap-8 p-6"
     div
       h2 class="section-title" = @materialized ? t("storage.real_tables") : t("storage.flexible")
@@ -8,16 +13,20 @@ div class="mx-auto max-w-4xl space-y-6"
       p class="muted mt-2" = t("storage.note")
     div class="flex shrink-0 flex-col items-end gap-2"
       - if @materialized
-        = button_to t("storage.return"), revert_studio_database_path, class: "btn whitespace-nowrap", form: { data: { turbo_confirm: t("storage.confirm_return") } }
+        = button_to t("storage.return"), revert_studio_database_path, class: "btn whitespace-nowrap", disabled: @switch&.active?,
+          form: {data: {turbo_confirm: t("storage.confirm_return")}}
       - else
-        = button_to t("storage.apply"), materialize_studio_database_path, class: "btn btn-primary", disabled: @tables.empty? || @report.blocking?, form: { data: { turbo_confirm: t("storage.confirm_apply", count: @tables.size) } }
+        = button_to t("storage.apply"), materialize_studio_database_path, class: "btn btn-primary",
+          disabled: @tables.empty? || @report.blocking? || @switch&.active?,
+          form: {data: {turbo_confirm: t("storage.confirm_apply", count: @tables.size)}}
       = link_to t("storage.download_backup"), backup_studio_database_path, class: "link text-sm"
   div class="card flex items-center justify-between gap-8 p-6"
     div
       h3 class="font-semibold" = t("storage.files")
       p class="hint mt-1" = t("storage.files_text")
       p class="muted mt-2" = "#{t("storage.files_count", count: @files)} · #{number_to_human_size(@bytes)}"
-    = button_to t("storage.sweep"), sweep_studio_database_path, class: "btn shrink-0 whitespace-nowrap", disabled: @files.zero?, form: { data: { turbo_confirm: t("storage.confirm_sweep") } }
+    = button_to t("storage.sweep"), sweep_studio_database_path, class: "btn shrink-0 whitespace-nowrap", disabled: @files.zero?,
+      form: {data: {turbo_confirm: t("storage.confirm_sweep")}}
   - if @report && !@report.clean?
     div class="card p-6"
       h3 class="font-semibold" = t("storage.before_applying")
@@ -29,7 +38,8 @@ div class="mx-auto max-w-4xl space-y-6"
               = "#{p.table.label} ##{p.key} · #{p.field.label} = "
               span class="font-mono" = p.value
               span class="text-zinc-500" = " (#{p.reason})"
-        = button_to t("storage.apply_and_clear"), materialize_studio_database_path(force: true), class: "btn btn-danger mt-3", form: { data: { turbo_confirm: t("storage.confirm_clear") } }
+        = button_to t("storage.apply_and_clear"), materialize_studio_database_path(force: true), class: "btn btn-danger mt-3",
+          form: {data: {turbo_confirm: t("storage.confirm_clear")}}
       - if @report.dangling.any?
         p class="mt-3 text-[15px] text-amber-700" = t("storage.dangling_count", count: @report.dangling.size)
         ul class="mt-2 space-y-1 text-[15px]"

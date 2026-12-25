@@ -37,6 +37,7 @@ en:
       color: "must be a color like #1a2b3c"
   records:
     errors:
+      busy: "Data is being moved to other storage. Try again in a moment."
       not_found: "Record not found"
       exists: "Record #%{key} already exists"
       not_undoable: "cannot be undone"
@@ -70,6 +71,7 @@ en:
     manager: "Manager"
     admin: "Administrator"
   nav:
+    projects: "Projects"
     app: "App"
     studio: "Studio"
     data: "Data"
@@ -96,7 +98,21 @@ en:
     managers_only: "Managers only"
     database_refused: "The database refused the change: %{message}"
     overview_built: "Overview page created. Arrange the blocks as you like."
+  projects:
+    title: "Projects"
+    hint: "Each project keeps its own data, pages and files."
+    placeholder: "New project, e.g. Warehouse"
+    create: "Create"
+    open: "Open"
+    delete: "Delete"
+    confirm_delete: "Delete %{name} with all its data, pages and files? This cannot be undone."
+    empty: "Create the first project to begin."
+    no_access: "You have no projects yet. Ask an administrator."
   setup:
+    company_address: "Already registered? Your company address"
+    go: "Open"
+    not_found: "There is no company at this address."
+    closed: "Registration is closed."
     title: "Set up your workspace"
     subtitle: "Company, language and the first administrator. Everything can be changed later."
     language: "Language"
@@ -112,7 +128,6 @@ en:
     password: "Password"
     submit: "Create workspace"
     footnote: "Administrators invite managers, managers invite users."
-    welcome: "Welcome, %{name}. Add what you keep track of, then invite people."
   session:
     subtitle: "Sign in to continue"
     email: "Email"
@@ -275,8 +290,6 @@ en:
     title: "Pages"
     new_placeholder: "New page, e.g. Dashboard"
     create: "Create page"
-    url: "Address"
-    visibility: "Who sees it"
     visibilities:
       users: "Everyone"
       managers: "Managers and admins"
@@ -451,6 +464,8 @@ en:
     too_large: "response is larger than %{mb} MB"
     blocked: "address must be public"
   people:
+    projects: "Projects"
+    projects_hint: "Administrators open every project."
     title: "People"
     new_person: "New person"
     name: "Name"
@@ -558,6 +573,12 @@ en:
     people: "By person"
     all: "All records"
   storage:
+    busy: "Data is being moved to other storage. Try again in a moment."
+    interrupted: "The last move was interrupted. Nothing was changed, start it again."
+    progress:
+      apply: "Moving data into real tables: %{percent}%"
+      revert: "Moving data back: %{percent}%"
+      hint: "People can keep reading. Changes are paused until this finishes."
     title: "Storage"
     flexible: "Storage: flexible"
     real_tables: "Storage: real tables"
@@ -639,6 +660,10 @@ en:
       logo_size: "Logo must be smaller than %{kb} KB"
   activerecord:
     attributes:
+      company:
+        name: "Company"
+      project:
+        name: "Name"
       user:
         name: "Name"
         email_address: "Email"

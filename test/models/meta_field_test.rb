@@ -9,13 +9,15 @@ class MetaFieldTest < ActiveSupport::TestCase
 
   test "reference requires a target" do
     field = MetaField.new(meta_table: @table, label: "Author", field_type: "reference")
+
     assert_not field.valid?
-    assert field.errors[:target_table_id].any?
+    assert_predicate field.errors[:target_table_id], :any?
   end
 
   test "reference creates a relation and column name" do
     authors = MetaTable.create!(label: "Author")
     field = MetaField.create!(meta_table: @table, label: "Author", field_type: "reference", target_table_id: authors.id)
+
     assert_equal "author_id", field.column_name
     assert_equal authors, field.relation.target_table
     assert_equal @table, field.relation.source_table
@@ -26,6 +28,7 @@ class MetaFieldTest < ActiveSupport::TestCase
     other = MetaTable.create!(label: "Publisher")
     field = MetaField.create!(meta_table: @table, label: "Author", field_type: "reference", target_table_id: authors.id)
     field.relation.target_table = other
+
     assert_not field.relation.valid?
   end
 
@@ -36,12 +39,14 @@ class MetaFieldTest < ActiveSupport::TestCase
       field_type: "choice",
       choices_text: "Novel\nPoetry\n\n"
     )
+
     assert_equal %w[Novel Poetry], field.reload.choices
   end
 
   test "positions increase" do
     a = MetaField.create!(meta_table: @table, label: "A", field_type: "text")
     b = MetaField.create!(meta_table: @table, label: "B", field_type: "text")
+
     assert_equal [a, b], @table.fields.to_a
   end
 end
@@ -85,10 +90,18 @@ class MetaFieldOptionsTest < ActiveSupport::TestCase
         formula_constant: "",
         required: "0"
       )
+
     assert rate.save
     assert_equal "EUR", budget.reload.currency
     assert_equal %w[A B], kind.reload.choices
     assert_equal "Budget divided by Hours", rate.reload.formula_text
     assert_equal BigDecimal("12.5"), rate.compute("budget" => BigDecimal("100"), "hours" => 8)
+  end
+
+  test "preloaded reference targets need no more queries" do
+    build_library
+    tables = MetaTable.includes(fields: {relation: :target_table}).to_a
+
+    assert_equal(0, queries { tables.flat_map(&:reference_fields).each(&:target_table) })
   end
 end

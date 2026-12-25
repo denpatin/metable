@@ -8,18 +8,16 @@ module Materializer
       @nulls = nulls
     end
 
-    def call(tables)
+    def call(tables, &)
       tables.each do |table|
-        expected = fingerprint(@source, table, @nulls)
-        actual = fingerprint(@target, table, Set.new)
+        expected = fingerprint(@source, table, @nulls, &)
+        actual = fingerprint(@target, table, Set.new, &)
         if expected.count != actual.count
           raise Error, "#{table.label}: #{expected.count} rows expected, #{actual.count} copied"
         end
 
         raise Error, "#{table.label}: copied data does not match the source" if expected.digest != actual.digest
       end
-
-      true
     end
 
     private
@@ -30,6 +28,7 @@ module Materializer
       digest = 0
       store.each_row(table) do |row|
         count += 1
+        yield(1000) if block_given? && (count % 1000).zero?
         digest ^= Digest::SHA256.digest(canonical(row, fields, nulls)).unpack1("Q>")
       end
 
@@ -40,7 +39,7 @@ module Materializer
       parts = fields.filter_map do |field|
         value = row.values[field.name]
         next if value.nil? || nulls.include?([field.id, row.key])
-        next if value.is_a?(String) && !FieldType::TEXTUAL.include?(field.field_type)
+
         "#{field.name}=#{FieldType.serialize(field.field_type, value)}"
       end
 

@@ -12,13 +12,17 @@ class FilesTest < ApplicationSystemTestCase
     visit new_studio_entity_record_path(@table)
     fill_in "record[name]", with: "Lease"
     attach_file "record_scans", file_fixture("photo.png").to_s, make_visible: true
+
     assert_selector "li.file-chip", text: "photo.png"
     attach_file "record_scans", file_fixture("scan.pdf").to_s, make_visible: true
+
     assert_selector "li.file-chip", text: "scan.pdf"
-    within("li.file-chip", text: "scan.pdf") { find("button[title=Remove]").click }
+    within("li.file-chip", text: "scan.pdf") { click_button("Remove") }
+
     assert_no_selector "li.file-chip", text: "scan.pdf"
     click_button "Create"
+
     assert_selector "td img[src*='/rails/active_storage/representations/']"
-    assert_equal ["photo.png"], Store::Eav.new.list(@table).rows.first["scans"].map { |f| f["name"] }
+    assert_equal(["photo.png"], Store::Eav.new.list(@table).rows.first["scans"].pluck("name"))
   end
 end

@@ -1,0 +1,49 @@
+detectors:
+  Attribute:
+    enabled: false
+  BooleanParameter:
+    enabled: false
+  ControlParameter:
+    enabled: false
+  DataClump:
+    enabled: false
+  DuplicateMethodCall:
+    enabled: false
+  FeatureEnvy:
+    enabled: false
+  InstanceVariableAssumption:
+    enabled: false
+  IrresponsibleModule:
+    enabled: false
+  LongParameterList:
+    max_params: 8
+    overrides:
+      initialize:
+        max_params: 6
+  ManualDispatch:
+    enabled: false
+  MissingSafeMethod:
+    enabled: false
+  NestedIterators:
+    max_allowed_nesting: 3
+  NilCheck:
+    enabled: false
+  RepeatedConditional:
+    max_ifs: 6
+  TooManyConstants:
+    max_constants: 18
+  TooManyInstanceVariables:
+    max_instance_variables: 8
+  TooManyMethods:
+    max_methods: 45
+  TooManyStatements:
+    enabled: false
+  UncommunicativeParameterName:
+    enabled: false
+  UncommunicativeVariableName:
+    enabled: false
+  UtilityFunction:
+    enabled: false
+
+exclude_paths:
+  - lib/demo

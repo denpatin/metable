@@ -15,7 +15,7 @@ class Activity < ApplicationRecord
   scope :for_record, -> (table, key) { where(meta_table_id: table.id, record_key: key) }
   scope(
     :in_period,
-    -> (period) {
+    lambda { |period|
       case period
       when "day"
         where(created_at: Time.current.beginning_of_day..)
@@ -31,7 +31,7 @@ class Activity < ApplicationRecord
 
   scope(
     :journal,
-    -> (table: nil, action: nil, period: nil) {
+    lambda { |table: nil, action: nil, period: nil|
       scope = where(subject: "record")
       scope = scope.where(meta_table_id: table.id) if table
       scope = scope.where(action: action) if action
@@ -45,20 +45,18 @@ class Activity < ApplicationRecord
   end
 
   def self.warm_labels(activities, store)
-    activities.group_by(&:meta_table).each do |table, list|
-      next if table.nil?
-      table.reference_fields.each do |field|
-        keys = list.flat_map { |activity| Array(activity.diff&.dig(field.name)) }.compact.map(&:to_i)
-        store.warm_labels(field.target_table, keys)
+    wanted = Hash.new { |hash, table| hash[table] = [] }
+    activities.each do |activity|
+      activity.meta_table&.reference_fields&.each do |field|
+        wanted[field.target_table].concat(Array(activity.diff&.dig(field.name)).compact.map(&:to_i))
       end
     end
 
+    wanted.each { |table, keys| store.warm_labels(table, keys) }
     activities
   end
 
-  def self.per_day(scope)
-    scope.group(Arel.sql("date(activities.created_at)")).count.to_h { |day, n| [day.to_date, n] }
-  end
+  def self.per_day(scope) = scope.group_by_day(:created_at, series: false).count
 
   def self.per_user(scope, limit: 8)
     counts = scope.where.not(user_id: nil).group(:user_id).count.sort_by { |_, n| -n }.first(limit)
@@ -67,6 +65,7 @@ class Activity < ApplicationRecord
   end
 
   def self.log!(action, subject, label:, table: nil, key: nil, diff: nil)
+    Current.latest_activity = nil
     create!(
       user: Current.user,
       action: action,
@@ -77,6 +76,16 @@ class Activity < ApplicationRecord
       diff: diff.presence
     )
   end
+
+  def self.log_switch!(action, tables:, rows:)
+    log!(
+      action,
+      "database",
+      label: "#{I18n.t("storage.tables_count", count: tables)}, #{I18n.t("storage.rows", count: rows)}"
+    )
+  end
+
+  def self.latest_id = Current.latest_activity ||= maximum(:id).to_i
 
   def self.action_label(action) = I18n.t("activity.actions.#{action}")
 

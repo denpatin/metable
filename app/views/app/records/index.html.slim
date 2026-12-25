@@ -23,4 +23,4 @@ div class="mx-auto max-w-6xl"
           - if @rows.rows.empty?
             tr
               td class="td text-zinc-400" colspan=(@fields.size + 1) = t("records.none")
-    = render "shared/pagination", page: @rows, url: ->(n) { app_widget_records_path(@page, @widget, request.query_parameters.merge(page: n)) }
+    = render "shared/pagination", page: @rows, url: -> (n) { app_widget_records_path(@page, @widget, request.query_parameters.merge(page: n)) }

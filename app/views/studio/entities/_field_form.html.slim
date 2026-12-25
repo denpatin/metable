@@ -1,34 +1,35 @@
 - table = field.meta_table || local_assigns[:table]
 - siblings = table ? table.fields.reject { |x| x.id == field.id } : []
-= form_with model: field, url: url, data: { controller: "reveal" }, class: "space-y-3" do |f|
+= form_with model: field, url: url, data: {controller: "reveal"}, class: "space-y-3" do |f|
   div class="grid grid-cols-2 gap-3"
     div
       = f.label :label, t("data.field.label"), class: "label"
       = f.text_field :label, class: "input", required: true, placeholder: t("data.field.label_placeholder"), autocomplete: "off"
     div
       = f.label :field_type, t("data.field.type"), class: "label"
-      = f.select :field_type, grouped_options_for_select(FieldType.grouped_options, field.field_type), {}, class: "input", data: { reveal_target: "source", action: "reveal#update" }
+      = f.select :field_type, grouped_options_for_select(FieldType.grouped_options, field.field_type), {}, class: "input",
+        data: {reveal_target: "source", action: "reveal#update"}
   - FieldType::TYPES.each do |key|
-    p class="hint" data-reveal-target="panel" data-reveal-when=key hidden=true = FieldType.hint(key)
-  - FieldType::WITH_CHOICES.each do |key|
-    div data-reveal-target="panel" data-reveal-when=key hidden=true
+    = tag.p FieldType.hint(key), class: "hint", hidden: true, data: {reveal_target: "panel", reveal_when: key}
+  - FieldType.with_role(:listed).each do |key|
+    = tag.div hidden: true, data: {reveal_target: "panel", reveal_when: key} do
       = f.label :choices_text, t("data.field.choices"), class: "label"
       = f.text_area :choices_text, rows: 3, class: "input", placeholder: t("data.field.choices_placeholder")
   div data-reveal-target="panel" data-reveal-when="money" hidden=true
     = f.label :currency, t("data.field.currency"), class: "label"
-    = f.select :currency, currency_options, { selected: field.currency }, class: "input w-48"
+    = f.select :currency, currency_options, {selected: field.currency}, class: "input w-48"
   div data-reveal-target="panel" data-reveal-when="reference" hidden=true
     = f.label :target_table_id, t("data.field.target"), class: "label"
     - if field.persisted? && field.relation
       p class="text-[15px]" = t("data.field.target_fixed", list: many(field.relation.target_table.label))
     - else
-      = f.select :target_table_id, MetaTable.order(:label).map { |x| [ many(x.label), x.id ] }, { include_blank: t("data.field.choose") }, class: "input"
+      = f.select :target_table_id, MetaTable.order(:label).map { |x| [many(x.label), x.id] }, {include_blank: t("data.field.choose")}, class: "input"
   div data-reveal-target="panel" data-reveal-when="computed" hidden=true
     label class="label" = t("data.field.how_to_calculate")
     div class="grid grid-cols-[1fr_auto_1fr] gap-2"
-      = f.select :formula_left, siblings.map { |x| [ x.label, x.id ] }, { include_blank: t("data.field.detail") }, class: "input"
+      = f.select :formula_left, siblings.map { |x| [x.label, x.id] }, {include_blank: t("data.field.detail")}, class: "input"
       = f.select :formula_op, Formula.options, {}, class: "input"
-      = f.select :formula_right, siblings.map { |x| [ x.label, x.id ] }, { include_blank: t("data.field.detail_or_number") }, class: "input"
+      = f.select :formula_right, siblings.map { |x| [x.label, x.id] }, {include_blank: t("data.field.detail_or_number")}, class: "input"
     = f.number_field :formula_constant, step: "any", placeholder: t("data.field.number_placeholder"), class: "input mt-2"
     p class="hint mt-2" = t("formula.hint")
   div class="flex items-center justify-between"

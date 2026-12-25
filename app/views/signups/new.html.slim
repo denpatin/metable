@@ -2,14 +2,23 @@ div class="flex min-h-screen items-start justify-center px-6 py-12"
   div class="w-full max-w-2xl"
     h1 class="page-title text-center" = t("setup.title")
     p class="hint mt-2 text-center" = t("setup.subtitle")
-    = form_with model: @user, url: setup_path, multipart: true, class: "card mt-8 space-y-8 p-8" do |f|
-      - if @user.errors.any?
-        p class="error" = @user.errors.full_messages.to_sentence
+    - if flash[:alert]
+      p class="alert-bad mt-4" = flash[:alert]
+    = form_with url: find_company_path, method: :get, class: "card mt-8 flex items-end gap-3 p-6" do |f|
+      div class="flex-1"
+        = f.label :company, t("setup.company_address"), class: "label"
+        div class="flex items-center gap-2"
+          span class="hint shrink-0" = "#{request.host}/"
+          = f.text_field :company, class: "input", required: true, autocapitalize: "none"
+      = f.submit t("setup.go"), class: "btn"
+    = form_with model: @signup, scope: :user, url: signup_path, multipart: true, class: "card mt-8 space-y-8 p-8" do |f|
+      - if @signup.errors.any?
+        p class="error" = @signup.errors.full_messages.to_sentence
       section
         h2 class="label" = t("setup.language")
         div class="grid grid-cols-4 gap-3"
           - Site::LOCALES.each do |code, meta|
-            = link_to new_setup_path(locale: code), class: "lang #{"is-active" if code == I18n.locale.to_s}", lang: code do
+            = link_to root_path(locale: code), class: "lang #{"is-active" if code == I18n.locale.to_s}", lang: code do
               span class="text-2xl" = meta[:flag]
               = meta[:name]
         = hidden_field_tag "site[locale]", I18n.locale.to_s
@@ -18,17 +27,18 @@ div class="flex min-h-screen items-start justify-center px-6 py-12"
         div class="grid grid-cols-2 gap-4"
           div
             = label_tag "site_name", t("setup.company"), class: "label"
-            = text_field_tag "site[name]", @site[:name], class: "input", placeholder: t("setup.company_placeholder"), autofocus: true
+            = text_field_tag "site[name]", @signup.site[:name], class: "input", placeholder: t("setup.company_placeholder"), autofocus: true
           div
             = label_tag "site_logo", t("setup.logo"), class: "label"
             = file_field_tag "site[logo]", accept: Site::LOGO_TYPES.join(","), class: "input py-1.5 text-sm"
         div class="grid grid-cols-2 gap-4"
           div
             = label_tag "site_time_zone", t("setup.time_zone"), class: "label"
-            = select_tag "site[time_zone]", options_for_select(time_zone_options, @site[:time_zone]), class: "input", data: { controller: "timezone", chosen: params.dig(:site, :time_zone).present? }
+            = select_tag "site[time_zone]", options_for_select(time_zone_options, @signup.site[:time_zone]), class: "input",
+              data: {controller: "timezone", chosen: params.dig(:site, :time_zone).present?}
           div
             = label_tag "site_currency", t("setup.currency"), class: "label"
-            = select_tag "site[currency]", options_for_select(currency_options, @site[:currency]), class: "input"
+            = select_tag "site[currency]", options_for_select(currency_options, @signup.site[:currency]), class: "input"
       section class="space-y-4"
         h2 class="section-title" = t("setup.administrator")
         div

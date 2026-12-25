@@ -37,6 +37,7 @@ zh-TW:
       color: "必須是像 #1a2b3c 的顏色"
   records:
     errors:
+      busy: "資料正在搬移，請稍後再試。"
       not_found: "找不到紀錄"
       exists: "紀錄 #%{key} 已存在"
       not_undoable: "無法復原"
@@ -70,6 +71,7 @@ zh-TW:
     manager: "主管"
     admin: "管理員"
   nav:
+    projects: "專案"
     app: "應用"
     studio: "工作室"
     data: "資料"
@@ -96,7 +98,21 @@ zh-TW:
     managers_only: "僅限主管"
     database_refused: "資料庫拒絕了這項變更：%{message}"
     overview_built: "已建立總覽頁面。請依需求排列區塊。"
+  projects:
+    title: "專案"
+    hint: "每個專案都有自己的資料、頁面和檔案。"
+    placeholder: "新專案，例如倉庫"
+    create: "建立"
+    open: "開啟"
+    delete: "刪除"
+    confirm_delete: "要刪除 %{name} 以及其中所有資料、頁面和檔案嗎？此動作無法復原。"
+    empty: "請建立第一個專案以開始使用。"
+    no_access: "您還沒有專案，請洽管理員。"
   setup:
+    company_address: "已經註冊？您的公司網址"
+    go: "開啟"
+    not_found: "此網址沒有對應的公司。"
+    closed: "目前不開放註冊。"
     title: "設定您的工作區"
     subtitle: "公司、語言和第一位管理員。之後都可以修改。"
     language: "語言"
@@ -112,7 +128,6 @@ zh-TW:
     password: "密碼"
     submit: "建立工作區"
     footnote: "管理員邀請主管，主管邀請同仁。"
-    welcome: "%{name}，歡迎。先新增您要記錄的項目，再邀請人員。"
   session:
     subtitle: "請登入以繼續"
     email: "電子郵件"
@@ -275,8 +290,6 @@ zh-TW:
     title: "頁面"
     new_placeholder: "新頁面，例如：總覽"
     create: "建立頁面"
-    url: "網址"
-    visibility: "誰看得到"
     visibilities:
       users: "所有人"
       managers: "主管和管理員"
@@ -451,6 +464,8 @@ zh-TW:
     too_large: "回應大於 %{mb} MB"
     blocked: "位址必須是公開的"
   people:
+    projects: "專案"
+    projects_hint: "管理員可以開啟所有專案。"
     title: "人員"
     new_person: "新增人員"
     name: "姓名"
@@ -558,6 +573,12 @@ zh-TW:
     people: "依人員"
     all: "所有紀錄"
   storage:
+    busy: "資料正在搬移，請稍後再試。"
+    interrupted: "上次搬移已中斷，資料沒有變更，請重新開始。"
+    progress:
+      apply: "正在將資料移入實體資料表：%{percent}%"
+      revert: "正在將資料移回：%{percent}%"
+      hint: "您仍可檢視資料，完成前暫停變更。"
     title: "儲存"
     flexible: "儲存：彈性"
     real_tables: "儲存：實體資料表"
@@ -639,6 +660,10 @@ zh-TW:
       logo_size: "標誌必須小於 %{kb} KB"
   activerecord:
     attributes:
+      company:
+        name: "公司"
+      project:
+        name: "名稱"
       user:
         name: "姓名"
         email_address: "電子郵件"

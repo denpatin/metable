@@ -1,6 +1,7 @@
-- name = "record[#{field.name}]"
-- id = "record_#{field.name}"
-- error = local_assigns[:error]
+ruby:
+  name = "record[#{field.name}]"
+  id = "record_#{field.name}"
+  error = local_assigns[:error]
 - unless field.computed?
   div
     label class="label" for=id = "#{field.label}#{" *" if field.required}"
@@ -20,7 +21,7 @@
     - when "decimal", "money", "percent"
       = number_field_tag name, input_value(field, value), id: id, step: "any", class: "input"
     - when "rating"
-      = select_tag name, options_for_select([ [ "", "" ] ] + (1..5).map { |n| [ "★" * n, n ] }, value.to_s), id: id, class: "input"
+      = select_tag name, options_for_select([["", ""]] + (1..5).map { |n| ["★" * n, n] }, value.to_s), id: id, class: "input"
     - when "boolean"
       = hidden_field_tag name, "false", id: nil
       = check_box_tag name, "true", value == true || value.to_s == "true", id: id, class: "checkbox"
@@ -31,7 +32,7 @@
     - when "datetime"
       = datetime_field_tag name, input_value(field, value), id: id, class: "input"
     - when "choice"
-      = select_tag name, options_for_select([ [ "", "" ] ] + field.choices.map { |c| [ c, c ] }, value.to_s), id: id, class: "input"
+      = select_tag name, options_for_select([["", ""]] + field.choices.map { |c| [c, c] }, value.to_s), id: id, class: "input"
     - when "multi_choice"
       = hidden_field_tag "#{name}[]", "", id: nil
       div class="flex flex-wrap gap-4 pt-1"
@@ -42,7 +43,8 @@
     - when "files"
       = render "shared/files_input", field: field, value: value, name: name, id: id
     - when "reference"
-      = select_tag name, options_for_select([ [ "", "" ] ] + reference_options(field).map { |label, key| [ label, key.to_s ] }, value.to_s), id: id, class: "input"
+      = select_tag name, options_for_select([["", ""]] + reference_options(field).map { |label, key| [label, key.to_s] }, value.to_s), id: id,
+        class: "input"
     - when "color"
       = color_field_tag name, value.presence || Site.accent, id: id, class: "h-10 w-16 cursor-pointer rounded-lg border border-zinc-300 bg-white p-1"
     - else

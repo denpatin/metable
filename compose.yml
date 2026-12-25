@@ -1,0 +1,66 @@
+name: metable
+
+services:
+  app:
+    build: .
+    image: metable
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    environment:
+      PGHOST: postgres
+      PGUSER: metable
+      PGPASSWORD: ${PGPASSWORD:?set PGPASSWORD}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-}
+      TLS_DOMAIN: ${METABLE_DOMAIN:-}
+      METABLE_HOSTS: ${METABLE_DOMAIN:-}
+      METABLE_SSL: ${METABLE_DOMAIN:+true}
+      METABLE_SIGNUP: ${METABLE_SIGNUP:-open}
+      RAILS_MAX_THREADS: ${RAILS_MAX_THREADS:-3}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-}
+    volumes:
+      - storage:/rails/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "ruby",
+          "-rnet/http",
+          "-e",
+          "exit Net::HTTP.get_response('127.0.0.1', '/up', 3000).is_a?(Net::HTTPSuccess)",
+        ]
+      interval: 30s
+      start_period: 60s
+      start_interval: 2s
+
+  postgres:
+    image: postgres:19
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${PGPASSWORD:?set PGPASSWORD}
+    configs:
+      - source: role
+        target: /docker-entrypoint-initdb.d/role.sh
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --host 127.0.0.1 --username metable --dbname metable_production"]
+      interval: 10s
+      start_period: 60s
+      start_interval: 1s
+
+configs:
+  role:
+    content: |
+      psql --username postgres --set password="$$POSTGRES_PASSWORD" <<'SQL'
+      CREATE ROLE metable LOGIN CREATEROLE PASSWORD :'password';
+      CREATE DATABASE metable_production OWNER metable;
+      SQL
+
+volumes:
+  storage:
+  postgres:

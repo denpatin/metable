@@ -1,10 +1,10 @@
 module Demo
   class Roastery < Workspace
-    LOCALE = "en"
-    TIME_ZONE = "America/Los_Angeles"
-    ACCENT = "#b45309"
+    LOCALE = "en".freeze
+    TIME_ZONE = "America/Los_Angeles".freeze
+    ACCENT = "#b45309".freeze
     START = 330
-    WIKI = "https://thumb.wikimedia.org/wikipedia/commons/thumb"
+    WIKI = "https://thumb.wikimedia.org/wikipedia/commons/thumb".freeze
     PHOTOS = {
       ethiopia: "#{WIKI}/5/59/Irgachefe_coffee%E3%80%81Ethiopia.jpg/960px-Irgachefe_coffee%E3%80%81Ethiopia.jpg",
       kenya: "#{WIKI}/2/2d/Coffee_berries_in_Kisii_Kenya.jpg/500px-Coffee_berries_in_Kisii_Kenya.jpg",
@@ -25,11 +25,12 @@ module Demo
       cupping2: "#{WIKI}/4/4b/Coffee_Cupping-2.jpg/960px-Coffee_Cupping-2.jpg",
       diedrich: "#{WIKI}/b/b7/DIEDRICH_infrared_drum_coffee_roaster.jpg/960px-DIEDRICH_infrared_drum_coffee_roaster.jpg"
     }.freeze
-    WEATHER = "https://api.open-meteo.com/v1/forecast?latitude=45.52&longitude=-122.68&current_weather=true"
-    RATES = "https://open.er-api.com/v6/latest/USD"
+    WEATHER = "https://api.open-meteo.com/v1/forecast?latitude=45.52&longitude=-122.68&current_weather=true".freeze
+    RATES = "https://open.er-api.com/v6/latest/USD".freeze
     LOGO = <<~SVG
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#b45309"/><path d="M32 11c7 9 13 14 13 24a13 13 0 0 1-26 0c0-6 3-9 6-12 0 4 2 7 4 8-1-8 1-14 3-20z" fill="#fde68a"/></svg>
     SVG
+      .freeze
     NOTES = [
       "Blueberry",
       "Chocolate",
@@ -42,7 +43,7 @@ module Demo
       "Honey",
       "Black tea"
     ].freeze
-    LEVELS = ["Light", "Medium-light", "Medium", "Medium-dark", "Dark"].freeze
+    LEVELS = %w[Light Medium-light Medium Medium-dark Dark].freeze
     COUNTRIES = %w[Ethiopia Kenya Rwanda Colombia Guatemala Honduras Brazil Peru Indonesia].freeze
     VARIETIES = %w[Heirloom SL28 Bourbon Caturra Castillo Geisha Typica Catuai Pacamara].freeze
     PROCESSES = %w[Washed Natural Honey Anaerobic].freeze
@@ -224,7 +225,7 @@ module Demo
 
       @clients = thing("Client") do |t|
         t.text("Name", required: true)
-        t.choice("Type", ["Café", "Restaurant", "Grocery", "Office", "Hotel", "Online"])
+        t.choice("Type", %w[Café Restaurant Grocery Office Hotel Online])
         t.text("Contact")
         t.email("Email")
         t.phone("Phone")
@@ -395,7 +396,7 @@ module Demo
         @farm_rows[name] = add(
           @farms,
           @maya,
-          at(today - START - 9 + i / 3, 10, 5 * i),
+          at(today - START - 9 + (i / 3), 10, 5 * i),
           {
             "Name" => name,
             "Country" => country,
@@ -664,7 +665,7 @@ module Demo
               "Service interval, days" => interval,
               "Status" => status,
               "Manual" => (manual ? [manual_pdf(name, maker, category)] : nil),
-              "Photo" => (photo && PHOTOS[photo])
+              "Photo" => photo && PHOTOS[photo]
             }
           )
         end
@@ -702,7 +703,7 @@ module Demo
           9.4,
           10.8,
           87.5,
-          ["Blueberry", "Floral", "Winey"],
+          %w[Blueberry Floral Winey],
           "#7c3aed"
         ],
         [
@@ -747,7 +748,7 @@ module Demo
           7.6,
           11.0,
           85.5,
-          ["Caramel", "Citrus", "Honey"],
+          %w[Caramel Citrus Honey],
           "#f59e0b"
         ],
         [
@@ -792,7 +793,7 @@ module Demo
           8.3,
           10.7,
           86.5,
-          ["Chocolate", "Honey", "Nutty"],
+          %w[Chocolate Honey Nutty],
           "#f97316"
         ],
         [
@@ -807,7 +808,7 @@ module Demo
           7.9,
           10.9,
           85.75,
-          ["Chocolate", "Caramel", "Nutty"],
+          %w[Chocolate Caramel Nutty],
           "#fb923c"
         ],
         [
@@ -822,7 +823,7 @@ module Demo
           6.2,
           11.3,
           84.5,
-          ["Chocolate", "Nutty", "Caramel"],
+          %w[Chocolate Nutty Caramel],
           "#84cc16"
         ],
         [
@@ -837,7 +838,7 @@ module Demo
           5.4,
           11.2,
           83.75,
-          ["Chocolate", "Nutty", "Caramel"],
+          %w[Chocolate Nutty Caramel],
           "#a16207"
         ],
         [
@@ -867,7 +868,7 @@ module Demo
           6.9,
           10.8,
           85.0,
-          ["Caramel", "Citrus", "Nutty"],
+          %w[Caramel Citrus Nutty],
           "#0ea5e9"
         ],
         [
@@ -897,7 +898,7 @@ module Demo
           8.1,
           10.2,
           83.5,
-          ["Chocolate", "Caramel"],
+          %w[Chocolate Caramel],
           "#64748b"
         ]
       ]
@@ -941,6 +942,7 @@ module Demo
     def default_level(process, farm)
       return "Medium" if farm.include?("Montaña") || farm.include?("Kerinci")
       return "Medium-dark" if farm.include?("Boa Vista") && process == "Natural"
+
       process == "Natural" ? "Light" : "Medium-light"
     end
 
@@ -983,8 +985,9 @@ module Demo
     def stock_counts(row, arrived, weight, remaining)
       firsts = ((arrived + 1)..today).select { |day| day.day == 1 }
       return if firsts.empty? || weight == remaining
+
       firsts.each_with_index do |day, i|
-        value = (weight - (weight - remaining) * (i + 1) / firsts.size.to_f).round(1)
+        value = (weight - ((weight - remaining) * (i + 1) / firsts.size.to_f)).round(1)
         attrs = {"Remaining, kg" => value}
         attrs["In stock"] = false if value <= 0
         change(@lots, row.key, @daniel, at(day, 8, 30), attrs)
@@ -1001,7 +1004,7 @@ module Demo
           16.0,
           11.2,
           "Medium",
-          ["Chocolate", "Caramel", "Nutty"],
+          %w[Chocolate Caramel Nutty],
           "#64748b",
           Date.new(2020, 3, 1),
           true
@@ -1014,7 +1017,7 @@ module Demo
           17.0,
           11.9,
           "Medium-dark",
-          ["Chocolate", "Caramel"],
+          %w[Chocolate Caramel],
           "#7c2d12",
           Date.new(2019, 6, 15),
           true
@@ -1027,7 +1030,7 @@ module Demo
           21.0,
           14.7,
           "Light",
-          ["Blueberry", "Floral", "Winey"],
+          %w[Blueberry Floral Winey],
           "#7c3aed",
           today - 150,
           true
@@ -1066,7 +1069,7 @@ module Demo
           19.5,
           13.65,
           "Medium-light",
-          ["Chocolate", "Honey", "Nutty"],
+          %w[Chocolate Honey Nutty],
           "#f97316",
           today - 85,
           true
@@ -1079,7 +1082,7 @@ module Demo
           19.0,
           13.3,
           "Medium-light",
-          ["Caramel", "Citrus", "Honey"],
+          %w[Caramel Citrus Honey],
           "#f59e0b",
           today - 35,
           true
@@ -1092,7 +1095,7 @@ module Demo
           18.0,
           12.6,
           "Medium",
-          ["Chocolate", "Caramel"],
+          %w[Chocolate Caramel],
           "#1e293b",
           today - 50,
           true
@@ -1105,7 +1108,7 @@ module Demo
           48.0,
           33.6,
           "Medium-dark",
-          ["Chocolate", "Nutty"],
+          %w[Chocolate Nutty],
           "#0f172a",
           Date.new(2023, 5, 1),
           true
@@ -1575,10 +1578,12 @@ module Demo
       probat = @equipment_rows["Probat P12"].key
       giesen = @equipment_rows["Giesen W6A"].key
       counter = 0
-      (today - START..today).each do |day|
+      ((today - START)..today).each do |day|
         next unless day.tuesday? || day.thursday? || (day.friday? && day.cweek.even?)
-        stock = @lot_info.select { |_, info| info[:arrived] <= day && day <= info[:arrived] + 260 }.keys
+
+        stock = @lot_info.select { |_, info| day.between?(info[:arrived], info[:arrived] + 260) }.keys
         next if stock.empty?
+
         n(between(3, 5)).times do |i|
           counter += 1
           key = pick(stock)
@@ -1586,9 +1591,9 @@ module Demo
           sample = info[:sample] || chance(0.12)
           green = sample ? 3.0 : pick([12.0, 12.0, 12.0, 10.0, 8.0])
           level = shift_level(info[:level])
-          loss = LOSS[level] + (@random.rand - 0.5) * 0.012
+          loss = LOSS[level] + ((@random.rand - 0.5) * 0.012)
           roaster = weighted([["Daniel Okafor", 55], ["Tom Brennan", 35], ["Rosa Delgado", 10]])
-          started = [at(day, 7, 0) + (i * 24).minutes, Time.current - 5.minutes].min
+          started = [at(day, 7, 0) + (i * 24).minutes, 5.minutes.ago].min
           batch = format("R-%04d", counter)
           duration = (DROP[level].min > 205 ? between(115, 140) : between(95, 118)) / 10.0
           drop = between(DROP[level].min, DROP[level].max)
@@ -1612,6 +1617,7 @@ module Demo
             }
           )
           next if day == today
+
           score = weighted([[5, 35], [4, 40], [3, 17], [2, 6], [1, 2]])
           change(
             @roasts,
@@ -1621,7 +1627,13 @@ module Demo
             {
               "QC score" => score,
               "Passed QC" => score >= 3,
-              "Notes" => (score <= 2 ? pick(FAIL_NOTES) : (chance(0.3) ? pick(OK_NOTES) : nil))
+              "Notes" => (
+                if score <= 2
+                  pick(FAIL_NOTES)
+                else
+                  (chance(0.3) ? pick(OK_NOTES) : nil)
+                end
+              )
             }
           )
         end
@@ -1635,14 +1647,14 @@ module Demo
 
     def profile_csv(batch, drop, duration)
       total = (duration * 60).round
-      rows = [["second", "bean_temp_c", "drum_temp_c", "ror_c_per_min"]]
+      rows = [%w[second bean_temp_c drum_temp_c ror_c_per_min]]
       previous = nil
       (0..total).step(15) do |second|
         temp = if second < 60
-          (190 - (190 - 95) * second / 60.0).round(1)
+          (190 - ((190 - 95) * second / 60.0)).round(1)
         else
           k = 3.2 / (total - 60)
-          (95 + (drop - 95) * (1 - Math.exp(-k * (second - 60))) / (1 - Math.exp(-k * (total - 60)))).round(1)
+          (95 + ((drop - 95) * (1 - Math.exp(-k * (second - 60))) / (1 - Math.exp(-k * (total - 60))))).round(1)
         end
 
         ror = previous ? ((temp - previous) * 4).round(1) : 0
@@ -1655,9 +1667,9 @@ module Demo
 
     def orders
       counter = 0
-      (today - START..today).each do |day|
+      ((today - START)..today).each do |day|
         weekend = day.saturday? || day.sunday?
-        expected = (0.4 + (START - (today - day).to_i) * 0.0035) *
+        expected = (0.4 + ((START - (today - day).to_i) * 0.0035)) *
           (day.month == 12 ? 1.5 : 1) *
           (weekend ? 0.25 : 1) *
           scale
@@ -1671,6 +1683,8 @@ module Demo
 
     def order(day, counter, index, weekend)
       candidates = @client_info.select { |_, info| info[:active] && info[:since] <= day }
+      return if candidates.empty?
+
       client_key = weighted(candidates.map { |key, info| [key, info[:weight]] })
       client = @client_info[client_key]
       now = Time.current
@@ -1723,6 +1737,7 @@ module Demo
       end
 
       return change(@orders, row.key, seller, placed + 1.hour, {"Status" => "Cancelled"}) if chance(0.03)
+
       packed = at([deliver - 1, day].max, 16, 20)
       change(@orders, row.key, @hannah, packed, {"Status" => "Packed"}) if packed <= now
       delivered = at(deliver, 10, 30) + index.minutes
@@ -1735,6 +1750,7 @@ module Demo
 
       paid_on = deliver + client[:terms]
       return if paid_on > today || (client[:terms] >= 30 && chance(0.2))
+
       change(
         @orders,
         row.key,
@@ -1764,9 +1780,9 @@ module Demo
           "Bill to: #{client}",
           "Delivered on #{I18n.l(deliver, format: :long)}",
           "",
-          *lines.map { |key, qty, price|
+          *lines.map do |key, qty, price|
             "#{@product_info[key][:name]} · #{qty} kg × $#{format("%.2f", price)} = $#{format("%.2f", qty * price)}"
-          },
+          end,
           "",
           "Total: $#{format("%.2f", amount)}",
           "Payable to Ember & Oak Coffee Roasters, 2140 SE Division St, Portland, OR 97202"
@@ -1839,7 +1855,7 @@ module Demo
           h: 11,
           title: "To deliver",
           columns: ["Number", "Client", "Status", "Deliver on", "Delivery window from", "Amount", "Notes"],
-          filters: [["Status", "ne", "Delivered"], ["Status", "ne", "Paid"], ["Status", "ne", "Cancelled"]],
+          filters: [%w[Status ne Delivered], %w[Status ne Paid], %w[Status ne Cancelled]],
           sort: "Deliver on",
           dir: "asc",
           per: 8,
@@ -2083,7 +2099,7 @@ module Demo
       end
 
       page("Wholesale", slug: "wholesale", period: "quarter") do |p|
-        p.stat(@orders, w: 6, title: "Orders", date: "Placed", compare: true, filters: [["Status", "ne", "Cancelled"]])
+        p.stat(@orders, w: 6, title: "Orders", date: "Placed", compare: true, filters: [%w[Status ne Cancelled]])
         p.stat(
           @orders,
           w: 6,
@@ -2092,7 +2108,7 @@ module Demo
           field: "Amount",
           date: "Placed",
           compare: true,
-          filters: [["Status", "ne", "Cancelled"]]
+          filters: [%w[Status ne Cancelled]]
         )
         p.stat(
           @orders,
@@ -2102,7 +2118,7 @@ module Demo
           field: "Amount",
           date: "Placed",
           compare: true,
-          filters: [["Status", "ne", "Cancelled"]]
+          filters: [%w[Status ne Cancelled]]
         )
         p.stat(
           @orders,
@@ -2110,7 +2126,7 @@ module Demo
           title: "Delivered, not yet paid",
           aggregate: "sum",
           field: "Amount",
-          filters: [["Status", "eq", "Delivered"], ["Paid", "ne", "true"]],
+          filters: [%w[Status eq Delivered], %w[Paid ne true]],
           date: :none
         )
         p.row
@@ -2183,7 +2199,7 @@ module Demo
           field: "Amount",
           limit: 6,
           date: "Placed",
-          filters: [["Status", "ne", "Cancelled"]]
+          filters: [%w[Status ne Cancelled]]
         )
         p.row
         p.table(
@@ -2269,14 +2285,14 @@ module Demo
           w: 16,
           h: 10,
           title: "Team",
-          columns: ["Name", "Role", "Email", "Phone", "Started", "Certifications", "Active"],
+          columns: %w[Name Role Email Phone Started Certifications Active],
           per: 9,
           create: false,
           edit: false,
           delete: false,
           search: false
         )
-        p.stat(@team, w: 8, h: 5, title: "On the team", filters: [["Active", "eq", "true"]])
+        p.stat(@team, w: 8, h: 5, title: "On the team", filters: [%w[Active eq true]])
         p.stat(
           @equipment,
           w: 8,
@@ -2313,7 +2329,7 @@ module Demo
         )
         p.image(w: 8, h: 10, title: "Probat drum face", url: PHOTOS[:detail], fit: "cover")
         p.row
-        p.stat(@team, w: 8, h: 4, title: "Joined this year", filters: [["Started", "within", "year"]], frame: "plain")
+        p.stat(@team, w: 8, h: 4, title: "Joined this year", filters: [%w[Started within year]], frame: "plain")
         p.stat(
           @team,
           w: 8,
@@ -2341,9 +2357,9 @@ module Demo
           field: "Amount",
           date: "Placed",
           compare: true,
-          filters: [["Status", "ne", "Cancelled"]]
+          filters: [%w[Status ne Cancelled]]
         )
-        p.stat(@orders, w: 6, title: "Orders", date: "Placed", compare: true, filters: [["Status", "ne", "Cancelled"]])
+        p.stat(@orders, w: 6, title: "Orders", date: "Placed", compare: true, filters: [%w[Status ne Cancelled]])
         p.stat(
           @orders,
           w: 6,
@@ -2352,7 +2368,7 @@ module Demo
           field: "Amount",
           date: "Placed",
           compare: true,
-          filters: [["Status", "ne", "Cancelled"]]
+          filters: [%w[Status ne Cancelled]]
         )
         p.stat(@orders, w: 6, title: "Orders I entered", mine: true, date: "Placed", compare: true)
         p.row
@@ -2368,7 +2384,7 @@ module Demo
           field: "Amount",
           limit: 12,
           date: :none,
-          filters: [["Status", "ne", "Cancelled"]]
+          filters: [%w[Status ne Cancelled]]
         )
         p.chart(@orders, w: 6, h: 10, title: "Orders by status", chart: "pie", group: "Status", date: "Placed")
         p.chart(
@@ -2395,7 +2411,7 @@ module Demo
           field: "Amount",
           limit: 12,
           date: :none,
-          filters: [["Status", "ne", "Cancelled"]]
+          filters: [%w[Status ne Cancelled]]
         )
         p.pivot(
           @lines,
@@ -2420,7 +2436,7 @@ module Demo
           w: 16,
           h: 10,
           title: "Largest orders",
-          columns: ["Number", "Client", "Placed", "Channel", "Status", "Amount", "Paid"],
+          columns: %w[Number Client Placed Channel Status Amount Paid],
           sort: "Amount",
           dir: "desc",
           per: 8,

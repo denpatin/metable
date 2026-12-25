@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["**", "!vendor", "!config/deploy.yml", "!test/fixtures/users.yml", "!bun.lock"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 120 },
+  "javascript": { "formatter": { "semicolons": "asNeeded" } },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "html": { "experimentalFullSupportEnabled": true },
+  "linter": {
+    "rules": {
+      "preset": "all",
+      "correctness": { "noUndeclaredDependencies": "off", "noUnresolvedImports": "off" },
+      "style": {
+        "noDefaultExport": "off",
+        "useThisInClassMethods": "off",
+        "noHexColors": "off",
+        "noMagicNumbers": "off"
+      }
+    }
+  }
+}

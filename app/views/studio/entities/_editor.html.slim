@@ -1,14 +1,15 @@
 - used_by = @selected.incoming_relations.includes(:source_table, :meta_field)
 div class="space-y-6"
-  div class="card flex items-end gap-3 p-5"
-    = form_with model: @selected, url: studio_entity_path(@selected), class: "flex flex-1 items-end gap-2" do |f|
+  div class="card flex flex-wrap items-end gap-3 p-5"
+    = form_with model: @selected, url: studio_entity_path(@selected), class: "flex flex-1 basis-80 items-end gap-2" do |f|
       div class="flex-1"
         = f.label :label, t("data.name"), class: "label"
         = f.text_field :label, class: "input text-lg font-semibold", required: true
       = f.submit t("data.rename"), class: "btn"
     = link_to t("data.open_records"), studio_entity_records_path(@selected), class: "btn"
     = button_to t("data.overview"), overview_studio_entity_path(@selected), class: "btn", title: t("data.overview_hint")
-    = button_to t("data.delete"), studio_entity_path(@selected), method: :delete, form: { data: { turbo_confirm: t("data.confirm_delete", name: @selected.label) } }, class: "btn btn-danger"
+    = button_to t("data.delete"), studio_entity_path(@selected), method: :delete,
+      form: {data: {turbo_confirm: t("data.confirm_delete", name: @selected.label)}}, class: "btn btn-danger"
   div class="card"
     div class="flex items-center justify-between border-b border-zinc-100 px-5 py-3"
       h3 class="font-semibold" = t("data.details_title", name: @selected.label)
@@ -18,16 +19,19 @@ div class="space-y-6"
         li
           details
             summary class="flex cursor-pointer items-center gap-3 px-5 py-3 hover:bg-zinc-50"
-              span class="w-52 truncate font-medium" = field.label
+              span class="w-40 truncate font-medium lg:w-52" = field.label
               span class="flex-1 truncate text-[15px] text-zinc-500" = field_summary(field)
               - if field.required
                 span class="badge shrink-0" = t("data.must_be_filled")
               span class="flex shrink-0 gap-0.5"
-                = button_to "↑", move_studio_entity_field_path(@selected, field, direction: "up"), method: :patch, class: "btn btn-ghost btn-sm", disabled: i.zero?, title: t("data.up")
-                = button_to "↓", move_studio_entity_field_path(@selected, field, direction: "down"), method: :patch, class: "btn btn-ghost btn-sm", disabled: i == @selected.fields.size - 1, title: t("data.down")
+                = button_to "↑", move_studio_entity_field_path(@selected, field, direction: "up"), method: :patch, class: "btn btn-ghost btn-sm",
+                  disabled: i.zero?, title: t("data.up")
+                = button_to "↓", move_studio_entity_field_path(@selected, field, direction: "down"), method: :patch, class: "btn btn-ghost btn-sm",
+                  disabled: i == @selected.fields.size - 1, title: t("data.down")
             div class="border-t border-zinc-100 bg-zinc-50 px-5 py-4"
               = render "field_form", field: field, url: studio_entity_field_path(@selected, field), submit: t("data.field.save")
-              = button_to t("data.remove_detail"), studio_entity_field_path(@selected, field), method: :delete, form: { data: { turbo_confirm: t("data.confirm_remove_detail", name: field.label) } }, class: "btn btn-danger btn-sm mt-3"
+              = button_to t("data.remove_detail"), studio_entity_field_path(@selected, field), method: :delete,
+                form: {data: {turbo_confirm: t("data.confirm_remove_detail", name: field.label)}}, class: "btn btn-danger btn-sm mt-3"
       - if @selected.fields.empty?
         li class="muted px-5 py-6" = t("data.no_details")
     div class="border-t border-dashed border-zinc-200 px-5 py-4"

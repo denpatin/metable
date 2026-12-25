@@ -10,7 +10,7 @@ div class="mx-auto max-w-3xl space-y-6"
       div
         = label_tag "site_logo", t("company.logo"), class: "label"
         = file_field_tag "site[logo]", accept: Site::LOGO_TYPES.join(","), class: "input py-1.5 text-sm"
-    - if Site.logo
+    - if Site.logo_digest
       div class="flex items-center gap-4"
         img src=logo_path(v: Site.logo_digest) alt="" class="h-10 w-auto rounded"
         label class="flex items-center gap-2 text-[15px]"

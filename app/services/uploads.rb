@@ -5,7 +5,7 @@ module Uploads
   end
 
   KINDS = %w[images documents any].freeze
-  DEFAULT_KIND = "documents"
+  DEFAULT_KIND = "documents".freeze
   IMAGE_TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
   DOCUMENT_TYPES = %w[
     application/pdf
@@ -68,13 +68,15 @@ module Uploads
 
   def check!(upload, types:)
     raise Rejected, I18n.t("uploads.errors.missing") unless upload.respond_to?(:tempfile)
+
     io = upload.tempfile
     data_type = Marcel::MimeType.for(io)
     type = Marcel::MimeType.for(io, name: upload.original_filename.to_s)
     io.rewind
-    raise Rejected, I18n.t("uploads.errors.type") if types && !types.include?(type)
+    raise Rejected, I18n.t("uploads.errors.type") if types&.exclude?(type)
     raise Rejected, I18n.t("uploads.errors.type") if IMAGE_TYPES.include?(type) && data_type != type
     raise Rejected, I18n.t("uploads.errors.size", mb: Site.upload_limit) if upload.size > limit
+
     type
   end
 
@@ -85,8 +87,16 @@ module Uploads
   def entries(ids)
     ids = ids.map { |v| v.is_a?(Hash) ? v["id"] : v }.map(&:to_i).select(&:positive?).uniq
     return [] if ids.empty?
+
     blobs = ActiveStorage::Blob.where(id: ids).index_by(&:id)
     ids.filter_map { |id| blobs[id] && entry(blobs[id]) }
+  end
+
+  def owned(table, entries)
+    return nil if entries.nil?
+
+    ids = table.files_attachments.where(blob_id: entries.pluck("id")).pluck(:blob_id)
+    entries.select { |entry| ids.include?(entry["id"]) }.presence
   end
 
   def stats
@@ -94,38 +104,5 @@ module Uploads
     [scope.count, scope.sum(:byte_size)]
   end
 
-  def sweep(before: GRACE.ago)
-    referenced = referenced_ids
-    removed = 0
-    ActiveStorage::Attachment
-      .where(record_type: "MetaTable", name: "files", created_at: ..before)
-      .find_each do |attachment|
-        next if referenced.include?(attachment.blob_id)
-        attachment.purge
-        removed += 1
-      end
-
-    ActiveStorage::Blob.unattached.where(created_at: ..before).find_each do |blob|
-      blob.purge
-      removed += 1
-    end
-
-    removed
-  end
-
-  private
-
-  def referenced_ids
-    store = Store.current
-    ids = Set.new
-    MetaTable.includes(:fields).find_each do |table|
-      fields = table.fields.select(&:files?)
-      next if fields.empty?
-      store.each_row(table) do |row|
-        fields.each { |field| Array(row.values[field.name]).each { |e| ids << e["id"] if e.is_a?(Hash) } }
-      end
-    end
-
-    ids
-  end
+  def sweep(before: GRACE.ago) = Sweeper.new(before).call
 end

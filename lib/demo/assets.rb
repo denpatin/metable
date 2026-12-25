@@ -62,7 +62,7 @@ module Demo
       slot = width / bands.size
       bands.each_with_index do |(label, hex), i|
         image = image.draw_rect(rgb(hex), i * slot, 0, slot, height - 60, fill: true)
-        image = write(image, h(label), 20, i * slot + 12, height - 50, slot - 24, "#18181b")
+        image = write(image, h(label), 20, (i * slot) + 12, height - 50, slot - 24, "#18181b")
       end
 
       image.write_to_buffer(".png")
@@ -70,7 +70,7 @@ module Demo
 
     def csv(rows) = rows.map { |row| row.join(",") }.join("\n") << "\n"
 
-    def shade(hex, factor) = "#" + rgb(hex).map { |v| format("%02x", (v * factor).round.clamp(0, 255)) }.join
+    def shade(hex, factor) = format("#%02x%02x%02x", *rgb(hex).map { |v| (v * factor).round.clamp(0, 255) })
 
     private
 
@@ -82,7 +82,7 @@ module Demo
       a = rgb(from)
       b = rgb(to)
       xyz = Vips::Image.xyz(width, height)
-      t = (xyz[0] / width.to_f + xyz[1] / height.to_f) / 2
+      t = ((xyz[0] / width.to_f) + (xyz[1] / height.to_f)) / 2
       t.linear(b.zip(a).map { |bb, aa| bb - aa }, a).cast(:uchar).copy(interpretation: :srgb)
     end
 

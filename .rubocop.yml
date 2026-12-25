@@ -1,15 +1,102 @@
-inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+plugins:
+  - rubocop-capybara
+  - rubocop-minitest
+  - rubocop-performance
+  - rubocop-rails
+  - rubocop-rake
+  - rubocop-thread_safety
 
 AllCops:
+  NewCops: enable
+  TargetRailsVersion: 8.1
   Exclude:
     - db/schema.rb
-    - vendor/**/*
     - node_modules/**/*
     - tmp/**/*
+    - vendor/**/*
 
-Layout/SpaceInsideArrayLiteralBrackets:
+Layout/CaseIndentation:
   Enabled: false
-Layout/SpaceInsideHashLiteralBraces:
+Layout/ElseAlignment:
+  Enabled: false
+Layout/EmptyLinesAroundExceptionHandlingKeywords:
+  Enabled: false
+Layout/EndAlignment:
+  Enabled: false
+Layout/IndentationConsistency:
+  Enabled: false
+Layout/IndentationWidth:
+  Enabled: false
+Layout/LineEndStringConcatenationIndentation:
+  Enabled: false
+Layout/LineLength:
+  Exclude:
+    - lib/demo/*
+Layout/MultilineBlockLayout:
+  Enabled: false
+Layout/MultilineMethodCallIndentation:
+  EnforcedStyle: indented
+Layout/MultilineOperationIndentation:
   Enabled: false
 Layout/SpaceInLambdaLiteral:
+  EnforcedStyle: require_space
+Layout/SpaceInsideHashLiteralBraces:
+  EnforcedStyle: no_space
+
+Metrics:
+  Exclude:
+    - config/routes.rb
+    - db/**/*
+    - lib/demo/*
+    - lib/tasks/*
+    - test/**/*
+Metrics/AbcSize:
+  Max: 30
+Metrics/ClassLength:
+  Max: 220
+Metrics/CyclomaticComplexity:
+  Max: 11
+Metrics/MethodLength:
+  CountAsOne: [array, hash, heredoc, method_call]
+  Max: 20
+Metrics/ParameterLists:
+  CountKeywordArgs: false
+Metrics/PerceivedComplexity:
+  Max: 11
+
+Minitest/MultipleAssertions:
   Enabled: false
+Naming/MethodParameterName:
+  MinNameLength: 1
+Naming/PredicateMethod:
+  AllowedMethods: [chance, save]
+
+Rails/ApplicationRecord:
+  Exclude:
+    - app/models/registry_record.rb
+Rails/CreateTableWithTimestamps:
+  Exclude:
+    - db/project/*
+Rails/Output:
+  Exclude:
+    - lib/demo/*
+Rails/SkipsModelValidations:
+  Enabled: false
+
+Style/Documentation:
+  Enabled: false
+Style/FormatStringToken:
+  EnforcedStyle: unannotated
+Style/FrozenStringLiteralComment:
+  EnforcedStyle: never
+Style/ModuleFunction:
+  EnforcedStyle: extend_self
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+Style/StringLiteralsInInterpolation:
+  EnforcedStyle: double_quotes
+
+ThreadSafety:
+  Exclude:
+    - bin/*
+    - test/**/*

@@ -1,0 +1,14 @@
+extends: default
+
+ignore: |
+  config/deploy.yml
+  node_modules/
+  test/fixtures/users.yml
+  tmp/
+  vendor/
+
+rules:
+  braces: { max-spaces-inside: 1 }
+  document-start: disable
+  line-length: disable
+  truthy: { check-keys: false }

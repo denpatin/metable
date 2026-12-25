@@ -1,13 +1,14 @@
 - content_for :title, t("data.title")
 - content_for :wide, true
 = render "studio/nav"
-div class="mx-auto flex max-w-6xl gap-8"
-  aside class="w-72 shrink-0 space-y-3"
+div class="mx-auto flex max-w-6xl gap-5 lg:gap-8"
+  aside class="w-60 shrink-0 space-y-3 lg:w-72"
     h2 class="label" = t("data.list_title")
     ul class="card divide-y divide-zinc-100"
       - @tables.each do |table|
         li
-          = link_to studio_entities_path(entity: table.id), class: "flex items-center justify-between gap-2 px-4 py-3 hover:bg-zinc-50 #{"bg-zinc-100" if table == @selected}" do
+          = link_to studio_entities_path(entity: table.id),
+            class: "flex items-center justify-between gap-2 px-4 py-3 hover:bg-zinc-50 #{"bg-zinc-100" if table == @selected}" do
             span class="truncate font-medium" = table.label
             span class="muted shrink-0" = t("records.count", count: @counts[table.id])
       - if @tables.empty?

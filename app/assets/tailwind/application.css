@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  --font-sans:
+    -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "PingFang TC",
+    "Microsoft JhengHei", "Noto Sans TC", sans-serif;
   --color-accent: #2563eb;
   --color-accent-ink: #ffffff;
   --color-ink: #18181b;
@@ -19,17 +21,11 @@
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
-  @media (prefers-reduced-motion: reduce) {
-    * {
-      transition: none !important;
-      animation: none !important;
-    }
-  }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 text-[15px] font-medium text-zinc-800 transition hover:bg-zinc-100 active:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex h-10 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-zinc-300 bg-white px-4 text-[15px] font-medium text-zinc-800 transition hover:bg-zinc-100 active:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-primary {
     @apply border-transparent bg-accent text-accent-ink hover:brightness-95 active:brightness-90 hover:bg-accent;
@@ -157,4 +153,10 @@ svg .drill:focus-visible rect,
 svg .drill:focus-visible path,
 svg .drill:focus-visible circle {
   opacity: 0.75;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none;
+    transition: none;
+  }
 }

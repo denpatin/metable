@@ -19,6 +19,7 @@ class StoreSqlTest < ActiveSupport::TestCase
   test "current store follows the mode" do
     assert_kind_of Store::Sql, Store.current
     Materializer::Revert.new.call
+
     assert_kind_of Store::Eav, Store.current
   end
 end

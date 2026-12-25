@@ -5,8 +5,8 @@ class FieldTypeTest < ActiveSupport::TestCase
     assert_equal 12, FieldType.cast("integer", " 12 ")
     assert_equal BigDecimal("12.5"), FieldType.cast("decimal", "12,5")
     assert_equal BigDecimal("99.9"), FieldType.cast("money", "99.9")
-    assert_equal true, FieldType.cast("boolean", "1")
-    assert_equal false, FieldType.cast("boolean", "false")
+    assert FieldType.cast("boolean", "1")
+    assert_not FieldType.cast("boolean", "false")
     assert_equal Date.new(2026, 1, 2), FieldType.cast("date", "2026-01-02")
     assert_equal Time.utc(2026, 1, 2, 10, 0, 0), FieldType.cast("datetime", "2026-01-02T10:00:00Z")
     assert_equal "09:05", FieldType.cast("time", "09:05:33")
@@ -60,6 +60,7 @@ class FieldTypeTest < ActiveSupport::TestCase
       content_type: "application/pdf"
     )
     entry = {"id" => blob.id, "name" => "scan.pdf", "type" => "application/pdf", "size" => 8}
+
     assert_equal [entry], FieldType.cast("files", ["", blob.id.to_s])
     assert_equal [entry], FieldType.cast("files", FieldType.serialize("files", [entry]))
     assert_equal [entry], FieldType.load("files", FieldType.dump("files", [entry]))
@@ -79,7 +80,7 @@ class FieldTypeTest < ActiveSupport::TestCase
   end
 
   test "every stored type has a column and every type has a group" do
-    FieldType::STORED.each { |type| assert FieldType.column(type) }
+    (FieldType::TYPES - %w[computed]).each { |type| assert FieldType.column(type) }
     assert_equal FieldType::TYPES.sort, FieldType::GROUPS.values.flatten.sort
   end
 end

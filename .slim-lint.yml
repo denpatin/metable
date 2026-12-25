@@ -1,7 +1,8 @@
 linters:
   LineLength:
-    enabled: false
+    enabled: true
+    max: 155
   ConsecutiveControlStatements:
-    enabled: false
+    enabled: true
   RuboCop:
-    enabled: false
+    enabled: true

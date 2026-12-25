@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { csrfHeaders } from "csrf"
 
 export default class extends Controller {
   static targets = ["list", "input", "zone", "error"]
@@ -30,11 +31,16 @@ export default class extends Controller {
 
   upload(files) {
     this.errorTarget.hidden = true
-    Array.from(files).forEach((file) => this.send(file))
+    for (const file of files) {
+      this.send(file)
+    }
   }
 
   async send(file) {
-    if (file.size > this.limitValue) return this.fail(`${file.name}: ${this.tooBigValue}`)
+    if (file.size > this.limitValue) {
+      this.fail(`${file.name}: ${this.tooBigValue}`)
+      return
+    }
     const chip = document.createElement("li")
     chip.className = "file-chip is-pending"
     chip.textContent = file.name
@@ -43,7 +49,11 @@ export default class extends Controller {
     body.append("file", file)
     body.append("field_id", this.fieldValue)
     try {
-      const response = await fetch(this.urlValue, { method: "POST", body, headers: this.headers() })
+      const response = await fetch(this.urlValue, {
+        method: "POST",
+        body,
+        headers: csrfHeaders({ accept: "text/html" }),
+      })
       const text = await response.text()
       if (response.ok) {
         chip.outerHTML = text
@@ -60,10 +70,5 @@ export default class extends Controller {
   fail(message) {
     this.errorTarget.textContent = message
     this.errorTarget.hidden = false
-  }
-
-  headers() {
-    const token = document.querySelector("meta[name=csrf-token]")?.content
-    return { "X-CSRF-Token": token, Accept: "text/html" }
   }
 }

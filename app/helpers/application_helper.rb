@@ -6,7 +6,8 @@ module ApplicationHelper
 
   def format_number(value)
     return "—" if value.nil?
-    FieldType.display_number(value)
+
+    FieldType::Formatter.plain(value)
   end
 
   def time_ago(time)
@@ -29,7 +30,7 @@ module ApplicationHelper
   def accent_style
     hex = Site.accent
     r, g, b = hex[1..].scan(/../).map(&:hex)
-    ink = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.6 ? "#18181b" : "#ffffff"
+    ink = ((0.2126 * r) + (0.7152 * g) + (0.0722 * b)) / 255 > 0.6 ? "#18181b" : "#ffffff"
     "--color-accent:#{hex};--color-accent-ink:#{ink}"
   end
 

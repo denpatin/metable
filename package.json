@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "devDependencies": {
-    "prettier": "^3.6.2"
+    "@biomejs/biome": "2.6.12",
+    "markdownlint-cli2": "0.25.0"
+  },
+  "overrides": {
+    "katex": "0.18.2"
   }
 }

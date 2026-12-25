@@ -10,6 +10,7 @@ module Identifier
 
   def self.unique(candidate, taken:)
     return candidate unless taken.include?(candidate)
+
     n = 2
     n += 1 while taken.include?("#{candidate[0, MAX - 3]}_#{n}")
     "#{candidate[0, MAX - 3]}_#{n}"

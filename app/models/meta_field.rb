@@ -1,5 +1,6 @@
 class MetaField < ApplicationRecord
   include Auditable
+  include FieldType::Predicates
 
   NAME_FORMAT = /\A[a-z][a-z0-9_]{0,39}\z/
   RESERVED = %w[id key created_at updated_at type].freeze
@@ -7,7 +8,6 @@ class MetaField < ApplicationRecord
 
   belongs_to :meta_table, inverse_of: :fields
   has_one :relation, class_name: "MetaRelation", dependent: :destroy, inverse_of: :meta_field
-  has_one :target_table, through: :relation
   has_many :values, class_name: "MetaValue", dependent: :delete_all
 
   attribute :target_table_id, :integer
@@ -30,11 +30,13 @@ class MetaField < ApplicationRecord
   after_create { SchemaSync.field_added(self) if sync }
   after_update :sync_relation
   after_update { values.delete_all if saved_change_to_field_type? && computed? }
-  after_update {
+  after_update { MetaValue.renumber(self) if saved_change_to_field_type? && stored? }
+  after_update do
     if sync && (saved_change_to_name? || saved_change_to_field_type?)
       SchemaSync.field_changed(self, old_name: name_before_last_save, old_type: field_type_before_last_save)
     end
-  }
+  end
+
   after_destroy { SchemaSync.field_removed(self) if sync }
 
   def destroy!(sync: true)
@@ -42,19 +44,7 @@ class MetaField < ApplicationRecord
     super()
   end
 
-  def reference? = field_type == "reference"
-
-  def choice? = field_type == "choice"
-
-  def multi_choice? = field_type == "multi_choice"
-
-  def files? = field_type == "files"
-
-  def list? = FieldType::LISTS.include?(field_type)
-
-  def with_choices? = FieldType::WITH_CHOICES.include?(field_type)
-
-  def money? = field_type == "money"
+  def target_table = relation&.target_table
 
   def currency = settings["currency"].presence || Site.currency
 
@@ -62,25 +52,16 @@ class MetaField < ApplicationRecord
     self.options = settings.merge("currency" => FieldType::CURRENCIES.key?(code.to_s) ? code.to_s : Site.currency)
   end
 
-  def groupable? = FieldType::GROUPABLE.include?(field_type)
-
-  def computed? = field_type == "computed"
-
-  def stored? = !computed?
-
-  def numeric? = FieldType::NUMERIC.include?(field_type)
-
-  def dated? = FieldType::DATED.include?(field_type)
-
   def column_name
     return nil if computed?
+
     reference? ? "#{name}_id" : name
   end
 
   def choices = Array(options.is_a?(Hash) ? options["choices"] : options).map(&:to_s)
 
   def choices=(list)
-    self.options = settings.merge("choices" => Array(list).map { |c| c.to_s.strip }.reject(&:blank?))
+    self.options = settings.merge("choices" => Array(list).map { |c| c.to_s.strip }.compact_blank)
   end
 
   def choices_text = choices.join("\n")
@@ -95,7 +76,7 @@ class MetaField < ApplicationRecord
 
   def formula = @formula ||= Formula.new(self)
 
-  def formula_text = formula.text
+  delegate :text, to: :formula, prefix: true
 
   def compute(values) = formula.call(values)
 
@@ -111,6 +92,7 @@ class MetaField < ApplicationRecord
 
   def load_formula
     return unless computed? && settings.key?("left")
+
     self.formula_left = options["left"]
     self.formula_op = options["op"]
     self.formula_right = options["right"]
@@ -119,8 +101,8 @@ class MetaField < ApplicationRecord
 
   def store_formula
     return unless computed?
-    constant = formula_constant.nil? ? nil : (formula_constant == formula_constant.to_i ? formula_constant.to_i.to_s : formula_constant
-      .to_s("F"))
+
+    constant = formula_constant&.to_s("F")&.delete_suffix(".0")
     self.options = settings.merge(
       "left" => formula_left,
       "op" => Formula::OPERATIONS.key?(formula_op.to_s) ? formula_op : "+",
@@ -132,16 +114,16 @@ class MetaField < ApplicationRecord
 
   def derive_name
     self.name = Identifier.from(label, fallback: "field") if name.blank?
-    if new_record? || will_save_change_to_name?
-      taken = MetaField.where(meta_table_id: meta_table_id).where.not(id: id).pluck(:name)
-      self.name = Identifier.unique(name, taken: taken + RESERVED)
-    end
+    return unless new_record? || will_save_change_to_name?
+
+    taken = MetaField.where(meta_table_id: meta_table_id).where.not(id: id).pluck(:name)
+    self.name = Identifier.unique(name, taken: taken + RESERVED)
   end
 
   def assign_position
-    if new_record? && position.zero?
-      self.position = (MetaField.where(meta_table_id: meta_table_id).maximum(:position) || -1) + 1
-    end
+    return unless new_record? && position.zero?
+
+    self.position = (MetaField.where(meta_table_id: meta_table_id).maximum(:position) || -1) + 1
   end
 
   def name_not_reserved
@@ -150,33 +132,38 @@ class MetaField < ApplicationRecord
 
   def reference_target
     return unless reference?
+
     errors.add(:target_table_id, :blank) if effective_target_table_id.blank?
-    if effective_target_table_id.present? && !MetaTable.exists?(effective_target_table_id)
-      errors.add(:target_table_id, :missing)
-    end
+    return unless effective_target_table_id.present? && !MetaTable.exists?(effective_target_table_id)
+
+    errors.add(:target_table_id, :missing)
   end
 
   def column_name_unique
     return if meta_table_id.blank? || computed?
+
     clash = MetaField.where(meta_table_id: meta_table_id).where.not(id: id).any? { |f| f.column_name == column_name }
     errors.add(:name, :clash) if clash
   end
 
   def formula_complete
     return unless computed?
+
     errors.add(:base, :formula_left) if formula.left.nil?
     errors.add(:base, :formula_right) unless formula.complete?
   end
 
   def create_relation_for_reference
     return unless reference?
-    create_relation!(source_table_id: meta_table_id, target_table_id: target_table_id, kind: "many_to_one")
+
+    create_relation!(source_table: meta_table, target_table_id: target_table_id, kind: "many_to_one")
   end
 
   def sync_relation
     return unless saved_change_to_field_type?
+
     if reference? && relation.nil?
-      create_relation!(source_table_id: meta_table_id, target_table_id: target_table_id, kind: "many_to_one")
+      create_relation!(source_table: meta_table, target_table_id: target_table_id, kind: "many_to_one")
     elsif !reference? && relation
       relation.destroy!
       reload_relation

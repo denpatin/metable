@@ -19,6 +19,7 @@ class Formula
   def constant
     raw = @options["constant"].to_s
     return nil if raw.blank?
+
     raw.match?(/\A-?\d+\z/) ? raw.to_i : raw.to_d
   end
 
@@ -30,6 +31,7 @@ class Formula
     a = operand(values, left)
     b = right ? operand(values, right) : constant
     return nil if a.nil? || b.nil?
+
     apply(a, b)
   rescue NoMethodError, TypeError, FloatDomainError
     nil
@@ -42,7 +44,12 @@ class Formula
     when "+"
       temporal?(a) ? a.to_date + b.to_i : a + b
     when "-"
-      temporal?(a) ? (temporal?(b) ? (a.to_date - b.to_date).to_i : a.to_date - b.to_i) : a - b
+      if temporal?(a)
+        temporal?(b) ? (a.to_date - b.to_date).to_i : a.to_date - b.to_i
+      else
+        a - b
+      end
+
     when "*"
       a * b
     when "/"
@@ -52,6 +59,7 @@ class Formula
 
   def sibling(id)
     return nil if id.blank?
+
     @siblings ||= @field.meta_table.fields.reject { |f| f.id == @field.id }.index_by(&:id)
     @siblings[id.to_i]
   end

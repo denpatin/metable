@@ -1,0 +1,59 @@
+<% domain = ENV.fetch("METABLE_DOMAIN", "") %>
+service: metable
+image: metable
+
+servers:
+  web:
+    hosts:
+      - <%= ENV.fetch("METABLE_SERVER") %>
+    options:
+      memory: <%= ENV.fetch("METABLE_MEMORY", "512m") %>
+      cap-drop: ALL
+      security-opt: no-new-privileges
+
+ssh:
+  user: <%= ENV.fetch("METABLE_SSH_USER", "root") %>
+
+registry:
+  server: localhost:5555
+
+builder:
+  arch: <%= ENV.fetch("METABLE_ARCH", "amd64") %>
+
+proxy:
+  ssl: <%= !domain.empty? %>
+  <% unless domain.empty? %>
+  host: <%= domain %>
+  <% end %>
+  forward_headers: <%= !ENV.fetch("METABLE_TRUSTED_PROXIES", "").empty? %>
+  response_timeout: 600
+
+env:
+  clear:
+    PGHOST: <%= ENV.fetch("PGHOST") %>
+    PGUSER: <%= ENV.fetch("PGUSER", "metable") %>
+    METABLE_DATABASE: <%= ENV.fetch("METABLE_DATABASE", "metable") %>
+    METABLE_HOSTS: "<%= domain %>"
+    METABLE_SSL: "<%= !domain.empty? %>"
+    METABLE_SIGNUP: <%= ENV.fetch("METABLE_SIGNUP", "open") %>
+    METABLE_TRUSTED_PROXIES: "<%= ENV.fetch("METABLE_TRUSTED_PROXIES", "") %>"
+  secret:
+    - PGPASSWORD
+
+volumes:
+  - metable_storage:/rails/storage
+
+asset_path: /rails/public/assets
+
+logging:
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+retain_containers: 2
+
+aliases:
+  backup: app exec --reuse bin/rails metable:backup
+  console: app exec --interactive --reuse "bin/rails console"
+  logs: app logs --follow

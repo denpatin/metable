@@ -1,8 +1,10 @@
-- query = widget_query(widget)
-- value = query.value
-- previous = query.previous
-div class="flex h-full flex-col justify-center px-4"
+ruby:
+  query = widget_query(widget)
+  value = query.value
+  previous = query.previous
+div class="@container flex h-full flex-col justify-center-safe overflow-auto px-4"
   p class="truncate text-xs font-semibold uppercase tracking-wide text-zinc-500" = widget.title
-  = link_to summary_value(widget, value), app_widget_records_path(@page, widget, period_params), class: "text-3xl font-semibold tracking-tight text-zinc-900 hover:text-accent", data: { turbo_frame: "_top" }
+  = link_to summary_value(widget, value), app_widget_records_path(@page, widget, period_params),
+    class: "whitespace-nowrap text-2xl font-semibold tracking-tight text-zinc-900 hover:text-accent @3xs:text-3xl", data: {turbo_frame: "_top"}
   - if previous
     p class="mt-1 text-sm leading-snug" = compare_line(widget, value, previous)

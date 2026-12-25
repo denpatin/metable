@@ -1,0 +1,21 @@
+- content_for :title, t("projects.title")
+div class="mx-auto max-w-3xl space-y-5"
+  div
+    h1 class="page-title" = t("projects.title")
+    p class="hint mt-1" = t("projects.hint")
+  - if Current.user.admin?
+    = form_with model: @project, url: projects_path, class: "flex gap-2" do |f|
+      = f.text_field :name, placeholder: t("projects.placeholder"), class: "input", required: true, maxlength: 80, autocomplete: "off"
+      = f.submit t("projects.create"), class: "btn btn-primary shrink-0"
+  ul class="card divide-y divide-zinc-100"
+    - @projects.each do |project|
+      li class="flex items-center gap-3 px-5 py-3"
+        div class="min-w-0 flex-1"
+          = link_to project.name, project_home(project), class: "font-medium hover:underline"
+          span class="muted ml-2" = project_home(project).chomp("/")
+        = link_to t("projects.open"), project_home(project), class: "btn btn-sm"
+        - if Current.user.admin?
+          = button_to t("projects.delete"), project_path(project), method: :delete, class: "btn btn-danger btn-sm",
+            form: {data: {turbo_confirm: t("projects.confirm_delete", name: project.name)}}
+    - if @projects.empty?
+      li class="muted px-5 py-8 text-center" = Current.user.admin? ? t("projects.empty") : t("projects.no_access")

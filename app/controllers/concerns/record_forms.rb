@@ -9,8 +9,6 @@ module RecordForms
     params.fetch(:record, {}).permit(*stored.map(&:name), *lists).to_h
   end
 
-  def find_row!(table, key) = store.find(table, key) || raise(ActiveRecord::RecordNotFound)
-
   def blank_form
     @values = {}
     @errors = {}

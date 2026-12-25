@@ -1,5 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
+import { Turbo } from "@hotwired/turbo-rails"
+import { csrfHeaders } from "csrf"
 import { GridStack } from "gridstack"
+
+const JSON_HEADERS = { "content-type": "application/json", accept: "text/html, application/json" }
 
 export default class extends Controller {
   static targets = ["board"]
@@ -15,9 +19,9 @@ export default class extends Controller {
         animate: false,
         minRow: 20,
         acceptWidgets: ".palette-item",
-        resizable: { handles: "all" }
+        resizable: { handles: "all" },
       },
-      this.boardTarget
+      this.boardTarget,
     )
     GridStack.setupDragIn(".palette-item:not([data-disabled])", { appendTo: "body", helper: "clone" })
     this.grid.on("dragstart resizestart", () => {
@@ -41,38 +45,49 @@ export default class extends Controller {
 
   add(event) {
     const item = event.currentTarget
-    if (item.dataset.disabled !== undefined) return
+    if (item.dataset.disabled !== undefined) {
+      return
+    }
     this.create({ kind: item.dataset.kind })
   }
 
   dropped(node) {
-    const kind = node.el.dataset.kind
+    const { kind } = node.el.dataset
     setTimeout(() => this.grid.removeWidget(node.el, true, false), 0)
     this.create({ kind, x: node.x, y: node.y, w: node.w, h: node.h })
   }
 
   select(event) {
-    if (this.interacting) return
+    if (this.interacting) {
+      return
+    }
     const item = event.target.closest(".grid-stack-item")
-    if (!item) return
-    window.Turbo.visit(`${this.builderUrlValue}?widget=${item.getAttribute("gs-id")}`)
+    if (!item) {
+      return
+    }
+    Turbo.visit(`${this.builderUrlValue}?widget=${item.getAttribute("gs-id")}`)
   }
 
   create(body) {
     fetch(this.createUrlValue, {
       method: "POST",
-      headers: this.headers(),
-      body: JSON.stringify(body)
-    }).then((response) => window.Turbo.visit(response.url || this.builderUrlValue))
+      headers: csrfHeaders(JSON_HEADERS),
+      body: JSON.stringify(body),
+    }).then((response) => Turbo.visit(response.url || this.builderUrlValue))
   }
 
   persist() {
     const widgets = this.grid.save(false).map((node) => ({ id: node.id, x: node.x, y: node.y, w: node.w, h: node.h }))
-    fetch(this.urlValue, { method: "PATCH", headers: this.headers(), body: JSON.stringify({ widgets }) })
+    fetch(this.urlValue, { method: "PATCH", headers: csrfHeaders(JSON_HEADERS), body: JSON.stringify({ widgets }) })
+      .then((response) => {
+        if (!response.ok) {
+          this.reload()
+        }
+      })
+      .catch(() => this.reload())
   }
 
-  headers() {
-    const token = document.querySelector("meta[name=csrf-token]")?.content
-    return { "Content-Type": "application/json", "X-CSRF-Token": token, Accept: "text/html, application/json" }
+  reload() {
+    Turbo.visit(this.builderUrlValue)
   }
 }

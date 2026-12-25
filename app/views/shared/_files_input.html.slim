@@ -1,5 +1,6 @@
 - list = "#{name}[]"
-div data-controller="uploads" data-uploads-url-value=uploads_path data-uploads-field-value=field.id data-uploads-limit-value=Uploads.limit data-uploads-too-big-value=t("uploads.errors.size", mb: Site.upload_limit)
+div *{data: {controller: "uploads", "uploads-url-value": uploads_path, "uploads-field-value": field.id, "uploads-limit-value": Uploads.limit,
+  "uploads-too-big-value": t("uploads.errors.size", mb: Site.upload_limit)}}
   = hidden_field_tag list, "", id: nil
   ul class="mb-2 space-y-1.5 empty:hidden" data-uploads-target="list"
     - file_entries(value).each do |entry|

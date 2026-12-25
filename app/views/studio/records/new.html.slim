@@ -1,4 +1,5 @@
 - content_for :title, t("records.new_title", name: @table.label)
 = render "studio/nav"
 h2 class="section-title mb-5" = t("records.new_title", name: @table.label)
-= render "shared/record_form", url: studio_entity_records_path(@table), fields: @table.fields, values: @values, errors: @errors, submit: t("records.create"), back: studio_entity_records_path(@table)
+= render "shared/record_form", url: studio_entity_records_path(@table), fields: @table.fields, values: @values, errors: @errors,
+  submit: t("records.create"), back: studio_entity_records_path(@table)

@@ -26,25 +26,13 @@ class ActivityReport
 
   def activities = scope.includes(:user, meta_table: :fields).recent.offset((page - 1) * PER).limit(PER).to_a
 
-  def by_day
-    scope.group(Arel.sql("date(activities.created_at)")).count.map { |day, n| [day.to_date, n] }.sort.last(30)
-  end
+  def by_day = Activity.per_day(scope).to_a.last(30)
 
-  def by_user(users)
-    names = users.index_by(&:id)
-    top(scope.where.not(user_id: nil).group(:user_id)) { |id| names[id]&.name || I18n.t("activity.deleted_user") }
-  end
+  def by_user = Activity.per_user(scope)
 
   def by_table(tables)
     labels = tables.index_by(&:id)
-    top(scope.where(subject: "record").where.not(meta_table_id: nil).group(:meta_table_id)) { |id|
-      labels[id]&.label || I18n.t("activity.deleted")
-    }
-  end
-
-  private
-
-  def top(grouped)
-    grouped.count.sort_by { |_, n| -n }.first(8).map { |id, n| [yield(id), n] }
+    counts = scope.where(subject: "record").where.not(meta_table_id: nil).group(:meta_table_id).count
+    counts.sort_by { |_, n| -n }.first(8).map { |id, n| [labels[id]&.label || I18n.t("activity.deleted"), n] }
   end
 end

@@ -4,7 +4,9 @@ export default class extends Controller {
   static values = { url: String, interval: Number }
 
   connect() {
-    if (this.intervalValue > 0) this.timer = setInterval(() => this.tick(), this.intervalValue * 1000)
+    if (this.intervalValue > 0) {
+      this.timer = setInterval(() => this.tick(), this.intervalValue * 1000)
+    }
   }
 
   disconnect() {
@@ -12,7 +14,10 @@ export default class extends Controller {
   }
 
   tick() {
-    if (this.element.src) this.element.reload()
-    else this.element.src = this.urlValue
+    if (this.element.src) {
+      this.element.reload()
+    } else {
+      this.element.src = this.urlValue
+    }
   }
 }

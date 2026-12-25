@@ -1,14 +1,18 @@
 - content_for :title, @page.title
 - content_for :wide, true
 = render "studio/nav"
-div class="flex gap-6" data-controller="grid" data-grid-url-value=layout_studio_page_path(@page) data-grid-builder-url-value=builder_studio_page_path(@page) data-grid-create-url-value=studio_page_widgets_path(@page) data-grid-columns-value=Widget::COLUMNS data-grid-row-height-value=Widget::ROW_HEIGHT
-  div class="w-56 shrink-0 space-y-5"
+div class="flex gap-6 max-lg:flex-col" *{data: {controller: "grid", "grid-url-value": layout_studio_page_path(@page),
+  "grid-builder-url-value": builder_studio_page_path(@page), "grid-create-url-value": studio_page_widgets_path(@page),
+  "grid-columns-value": Widget::COLUMNS, "grid-row-height-value": Widget::ROW_HEIGHT}}
+  div class="shrink-0 space-y-5 lg:w-56"
     div class="space-y-2"
       h3 class="label" = t("builder.add_block")
-      div class="grid gap-2"
+      div class="grid grid-cols-4 gap-2 lg:grid-cols-1"
         - Widget::KINDS.each do |kind|
           - w, h = Widget::SIZES[kind]
-          div class="palette-item" gs-w=w gs-h=h data-kind=kind data-disabled=(Widget::BOUND.include?(kind) && @tables.empty? ? "" : nil) data-action="click->grid#add" role="button" tabindex="0"
+          - disabled = "" if Widget::BOUND.include?(kind) && @tables.empty?
+          = tag.div class: "palette-item", "gs-w": w, "gs-h": h, role: "button", tabindex: 0,
+            data: {kind: kind, disabled: disabled, action: "click->grid#add keydown.enter->grid#add"} do
             div class="font-medium" = Widget.kind_label(kind)
             div class="text-xs text-zinc-500" = Widget.kind_hint(kind)
       p class="hint" = t("builder.hint")
@@ -29,18 +33,18 @@ div class="flex gap-6" data-controller="grid" data-grid-url-value=layout_studio_
         = t("builder.in_menu")
       div
         = f.label :period, t("builder.period"), class: "label"
-        = f.select :period, [ [ t("builder.period_off"), "" ] ] + Period::PRESETS.map { |k| [ Period.label(k), k ] }, {}, class: "input"
+        = f.select :period, [[t("builder.period_off"), ""]] + Period::PRESETS.map { |k| [Period.label(k), k] }, {}, class: "input"
         p class="hint mt-1" = t("builder.period_hint")
       div class="flex gap-2"
         = f.submit t("builder.save_page"), class: "btn btn-sm"
         = link_to t("builder.open"), app_page_path(@page), class: "btn btn-sm"
-  div class="min-w-0 flex-1 overflow-x-auto"
+  div class="min-w-0 flex-1 overflow-x-auto max-lg:order-2"
     div class="grid-stack rounded-xl border border-zinc-200 bg-white" data-grid-target="board"
       - @widgets.each do |widget|
         div class="grid-stack-item #{"is-selected" if widget == @selected}" gs-id=widget.id gs-x=widget.x gs-y=widget.y gs-w=widget.w gs-h=widget.h
           div class="grid-stack-item-content"
             = render "studio/widgets/preview", widget: widget
-  aside class="w-80 shrink-0"
+  aside class="shrink-0 max-lg:order-1 lg:w-80"
     - if @selected
       = render "studio/widgets/settings", widget: @selected, page: @page, tables: @tables
     - else

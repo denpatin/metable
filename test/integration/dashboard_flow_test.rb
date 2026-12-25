@@ -71,6 +71,7 @@ class DashboardFlowTest < ActionDispatch::IntegrationTest
 
   test "a dashboard follows the page period and drills into records" do
     get app_page_path(@page)
+
     assert_response :success
     assert_select "a.btn-primary", text: "This year"
     assert_select "input[type=date][name=from]"
@@ -83,14 +84,16 @@ class DashboardFlowTest < ActionDispatch::IntegrationTest
     assert_select "li", text: "Nothing happened yet."
     href = css_select("svg g.drill").first["data-url"]
     get app_page_path(@page, period: "custom", from: "2020-01-01", to: "2020-12-31")
+
     assert_select "p", text: "No data"
     assert_select "a", text: "0"
     assert_select "span.hint", text: /2020/
     get href
+
     assert_response :success
     assert_select "span.badge", text: "Genre: Novel"
     assert_select "span.badge", text: "Available: Yes"
-    assert_select "span.badge", text: "2026"
+    assert_select "span.badge", text: Date.current.year.to_s
     assert_select "td", text: "War and Peace"
     assert_select "td", text: "Eugene Onegin", count: 0
     assert_select "a", text: "Back to Insights"
@@ -98,17 +101,21 @@ class DashboardFlowTest < ActionDispatch::IntegrationTest
 
   test "number blocks compare with the previous period" do
     get app_page_path(@page, period: "today")
+
     assert_select "span", text: "▲ +2"
     assert_select "span", text: "vs. previous period (0)"
     get app_widget_path(@page, @stat, period: "today")
+
     assert_select "a", text: "2"
   end
 
   test "only-mine tables and smart filters" do
     get app_page_path(@page)
+
     assert_select "td", text: "No records"
     post studio_entity_records_path(@books), params: {record: {title: "Mine"}}
     get app_page_path(@page)
+
     assert_select "td", text: "Mine"
     assert_select "td", text: "War and Peace", count: 0
     patch(
@@ -122,33 +129,40 @@ class DashboardFlowTest < ActionDispatch::IntegrationTest
         }
       }
     )
+
     assert_equal [{"field_id" => "added", "op" => "within", "value" => "last_7"}], @table.reload.filters
     get builder_studio_page_path(@page, widget: @table.id)
+
     assert_select "select[name='settings[filters][][preset]'] option[selected][value=last_7]"
     assert_select "select[name='settings[filters][][op]'] option[selected][value=within]"
     assert_select "select[name='settings[date_field_id]'] option[selected][value=none]"
     get app_page_path(@page)
+
     assert_select "td", text: "War and Peace"
   end
 
   test "managers build an overview page in one click" do
     post overview_studio_entity_path(@books)
     page = Page.last
+
     assert_redirected_to builder_studio_page_path(page)
     assert_equal ["Overview: Book", "managers", "month"], [page.title, page.visibility, page.period]
     assert_equal %w[stat stat people chart chart latest table], page.widgets.order(:id).map(&:kind)
     get app_page_path(page)
+
     assert_response :success
     assert_select "a.btn-primary", text: "This month"
     assert_select "h3", text: "By month"
     assert_select "h3", text: "By Author"
     get studio_entities_path(entity: @books.id)
+
     assert_select "form[action='#{overview_studio_entity_path(@books)}']"
   end
 
   test "pivot and journal blocks are configured visually" do
     post studio_page_widgets_path(@page, kind: "pivot")
     widget = @page.widgets.last
+
     assert_equal [12, 10], [widget.w, widget.h]
     patch(
       studio_page_widget_path(@page, widget),
@@ -164,30 +178,39 @@ class DashboardFlowTest < ActionDispatch::IntegrationTest
       }
     )
     widget.reload
+
     assert_equal Store::ADDED, widget.row_field
     assert_equal @genre, widget.col_field
     assert_nil widget.date_field
     get builder_studio_page_path(@page, widget: widget.id)
+
     assert_select "select[name='settings[row_field_id]'] option[selected][value=added]"
     assert_select "div", text: /Date added · Genre · Count/
     get app_widget_path(@page, widget, period: "year")
+
     assert_select "table th", text: "Novel"
     assert_select "table td", text: I18n.l(Date.current, format: :month)
     post studio_page_widgets_path(@page, kind: "people")
     people = @page.widgets.last
+
     assert_nil people.meta_table
     patch(
       studio_page_widget_path(@page, people),
       params: {widget: {meta_table_id: @books.id}, settings: {action: "create"}}
     )
+
     assert_equal [@books, "create"], [people.reload.meta_table, people.journal_action]
     patch studio_page_widget_path(@page, people), params: {widget: {meta_table_id: ""}, settings: {action: "all"}}
+
     assert_nil people.reload.meta_table
     patch studio_page_path(@page), params: {page: {period: "quarter"}}
+
     assert_equal "quarter", @page.reload.period
     patch studio_page_path(@page), params: {page: {period: ""}}
+
     assert_nil @page.reload.period
     get app_page_path(@page)
+
     assert_select "input[type=date]", count: 0
   end
 end

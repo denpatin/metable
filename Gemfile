@@ -1,30 +1,46 @@
 source "https://rubygems.org"
 
-gem "rails", "~> 8.1.3", ">= 8.1.3.1"
-gem "propshaft"
-gem "pg", "~> 1.1"
-gem "sqlite3", ">= 2.1"
-gem "puma", ">= 5.0"
-gem "importmap-rails"
-gem "turbo-rails"
-gem "stimulus-rails"
-gem "tailwindcss-rails"
-gem "slim-rails"
-gem "rails-i18n", "~> 8.0"
-gem "image_processing", "~> 1.14"
 gem "bcrypt", "~> 3.1.7"
 gem "bootsnap", require: false
 gem "csv"
+gem "groupdate"
+gem "image_processing", "~> 2.3"
+gem "importmap-rails"
+gem "pg", "~> 1.1"
+gem "propshaft"
+gem "puma", ">= 5.0"
+gem "rails", "~> 8.1.4"
+gem "rails-i18n", "~> 8.0"
+gem "ruby-vips"
+gem "slim-rails"
+gem "stimulus-rails"
+gem "thruster", require: false
+gem "turbo-rails"
+
+group :assets do
+  gem "tailwindcss-rails"
+end
 
 group :development, :test do
-  gem "debug", require: "debug/prelude"
   gem "brakeman", require: false
   gem "bundler-audit", require: false
-  gem "rubocop-rails-omakase", require: false
+  gem "debug", require: "debug/prelude"
+  gem "i18n-tasks", require: false
+  gem "pg_query"
+  gem "prosopite"
+  gem "reek", require: false
+  gem "rubocop", require: false
+  gem "rubocop-capybara", require: false
+  gem "rubocop-minitest", require: false
+  gem "rubocop-performance", require: false
+  gem "rubocop-rails", require: false
+  gem "rubocop-rake", require: false
+  gem "rubocop-thread_safety", require: false
   gem "slim_lint", require: false
 end
 
 group :development do
+  gem "kamal", require: false
   gem "web-console"
 end
 

@@ -10,6 +10,7 @@ class UploadsTest < ActiveSupport::TestCase
 
   test "stores allowed files as entries attached to the thing" do
     entry = Uploads.store(upload("photo.png", "image/png"), field: @field)
+
     assert_equal %w[id name type size], entry.keys
     assert_equal ["photo.png", "image/png", 370], entry.values_at("name", "type", "size")
     assert_equal [entry["id"]], @table.files_blobs.pluck(:id)
@@ -30,13 +31,28 @@ class UploadsTest < ActiveSupport::TestCase
     assert_equal "The file is larger than 1 MB", error.message
     assert_equal 0, ActiveStorage::Blob.count
     Site.update(upload_kinds: "any")
+
     assert_equal "text/plain", Uploads.store(upload("notes.txt", "text/plain"), field: @field)["type"]
+  end
+
+  test "a record accepts only files uploaded to its own thing" do
+    other = MetaTable.create!(label: "Payroll")
+    secret = Uploads.store(
+      upload("scan.pdf", "application/pdf"),
+      field: MetaField.create!(meta_table: other, label: "Slip", field_type: "files")
+    )
+    own = Uploads.store(upload("photo.png", "image/png"), field: @field)
+    row = Store::Eav.new.create(@table.reload, "scans" => [secret["id"].to_s, own["id"].to_s]).row
+
+    assert_equal [own], row["scans"]
+    assert_nil Store::Eav.new.create(@table, "scans" => [secret["id"].to_s]).row["scans"]
   end
 
   test "sweep removes files no record uses once the grace period has passed" do
     kept = Uploads.store(upload("photo.png", "image/png"), field: @field)
     Uploads.store(upload("scan.pdf", "application/pdf"), field: @field)
     Store::Eav.new.create(@table, "scans" => [kept["id"].to_s])
+
     assert_equal 0, Uploads.sweep
     travel 2.hours do
       assert_equal 1, Uploads.sweep

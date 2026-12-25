@@ -16,6 +16,7 @@ class LocalesTest < ActiveSupport::TestCase
 
   test "every locale defines the same keys as English" do
     english = keys(tree("en")).sort
+
     LOCALES.each { |locale| assert_equal english, keys(tree(locale)).sort, locale }
   end
 
@@ -23,19 +24,19 @@ class LocalesTest < ActiveSupport::TestCase
     LOCALES.each do |locale|
       I18n.with_locale(locale) do
         FieldType::TYPES.each do |type|
-          assert FieldType.label(type).present?
-          assert FieldType.hint(type).present?
+          assert_predicate FieldType.label(type), :present?
+          assert_predicate FieldType.hint(type), :present?
         end
 
-        FieldType::GROUPS.each_key { |group| assert FieldType.group_label(group).present? }
-        Widget::KINDS.each { |kind| assert Widget.kind_label(kind).present? }
-        Activity::ACTIONS.each { |action| assert Activity.action_label(action).present? }
-        Store::OPERATORS.each { |op| assert Store.operator_label(op).present? }
-        Formula::OPERATIONS.each_key { |op| assert Formula.label(op).present? }
-        Uploads::KINDS.each { |kind| assert Uploads.kind_label(kind).present? }
-        Period::FILTER_PRESETS.each { |key| assert Period.label(key).present? }
-        Widget::ACTIONS.each { |key| assert I18n.t("widgets.actions.#{key}").present? }
-        %w[user manager admin].each { |role| assert I18n.t("roles.#{role}").present? }
+        FieldType::GROUPS.each_key { |group| assert_predicate FieldType.group_label(group), :present? }
+        Widget::KINDS.each { |kind| assert_predicate Widget.kind_label(kind), :present? }
+        Activity::ACTIONS.each { |action| assert_predicate Activity.action_label(action), :present? }
+        Store::OPERATORS.each { |op| assert_predicate Store.operator_label(op), :present? }
+        Formula::OPERATIONS.each_key { |op| assert_predicate Formula.label(op), :present? }
+        Uploads::KINDS.each { |kind| assert_predicate Uploads.kind_label(kind), :present? }
+        Period::FILTER_PRESETS.each { |key| assert_predicate Period.label(key), :present? }
+        Widget::ACTIONS.each { |key| assert_predicate I18n.t("widgets.actions.#{key}"), :present? }
+        User.roles.each_key { |role| assert_predicate I18n.t("roles.#{role}"), :present? }
       end
     end
   end

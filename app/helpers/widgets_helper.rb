@@ -1,5 +1,9 @@
 module WidgetsHelper
-  def widget_query(widget) = WidgetQuery.new(widget, store: store, period: @period)
+  def widget_picture(widget)
+    return widget.setting("url").presence unless widget.image.attached?
+
+    rails_representation_path(widget.image.variant(resize_to_limit: Uploads::PICTURE))
+  end
 
   def widget_style(widget)
     left = widget.x * 100.0 / Widget::COLUMNS
@@ -13,39 +17,55 @@ module WidgetsHelper
   end
 
   def widget_summary(widget)
-    fields = widget.fields.map(&:label).join(" · ")
-    case widget.kind
+    parts = case widget.kind
     when "table"
-      [
-        fields,
-        t("builder.summary.per_page", count: widget.per_page),
-        (t("builder.summary.filters", count: widget.filters.size) if widget.filters.any?)
-      ].compact.join(" · ")
-    when "pivot"
-      [widget.row_field&.label, widget.col_field&.label, Widget.aggregate_label(widget.aggregate)].compact.join(" · ")
-    when "latest", "people", "timeline"
-      [widget.meta_table&.label || t("widgets.all_things"), t("widgets.actions.#{widget.journal_action || "all"}")].join(
-        " · "
-      )
+      table_summary(widget)
     when "form"
-      fields
+      widget.fields.map(&:label)
+    when "stat", "chart", "pivot"
+      figure_summary(widget)
+    when *Widget::JOURNAL
+      actions = t("widgets.actions.#{widget.journal_action || "all"}")
+      [widget.meta_table&.label || t("widgets.all_things"), actions]
+    else
+      content_summary(widget)
+    end
+
+    safe_join(Array(parts).compact, " · ")
+  end
+
+  private
+
+  def table_summary(widget)
+    filters = t("builder.summary.filters", count: widget.filters.size) if widget.filters.any?
+    [*widget.fields.map(&:label), t("builder.summary.per_page", count: widget.per_page), filters]
+  end
+
+  def figure_summary(widget)
+    aggregate = Widget.aggregate_label(widget.aggregate)
+    case widget.kind
     when "stat"
-      [Widget.aggregate_label(widget.aggregate), widget.aggregate_field&.label].compact.join(" · ")
-    when "chart"
-      [
-        Widget.chart_label(widget.chart_type),
-        Widget.aggregate_label(widget.aggregate),
-        widget.aggregate_field&.label,
-        widget.group_field&.label
-      ].compact.join(" · ")
+      [aggregate, widget.aggregate_field&.label]
+    when "pivot"
+      [widget.row_field&.label, widget.col_field&.label, aggregate]
+    else
+      [Widget.chart_label(widget.chart_type), aggregate, widget.aggregate_field&.label, widget.group_field&.label]
+    end
+  end
+
+  def excerpt(widget, name, length) = truncate(widget.setting(name).to_s, length: length, escape: false)
+
+  def content_summary(widget)
+    case widget.kind
     when "text"
-      truncate(widget.setting("body").to_s, length: 140)
+      excerpt(widget, "body", 140)
     when "live"
-      [truncate(widget.setting("url").to_s, length: 60), widget.setting("path")].compact.join(" · ")
+      [excerpt(widget, "url", 60), widget.setting("path")]
     when "image"
-      widget.image.attached? ? widget.image.filename.to_s : truncate(widget.setting("url").to_s, length: 80)
+      widget.image.attached? ? widget.image.filename.to_s : excerpt(widget, "url", 80)
     when "link"
-      widget.link_page ? "→ #{widget.link_page.title}" : truncate(widget.setting("href").to_s, length: 60)
+      page = widget.link_page
+      page ? "→ #{page.title}" : excerpt(widget, "href", 60)
     end
   end
 end

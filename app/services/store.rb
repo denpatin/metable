@@ -7,6 +7,8 @@ module Store
   def self.operator_options = OPERATORS.map { |op| [operator_label(op), op] }
 
   class Added
+    include FieldType::Predicates
+
     def id = "added"
 
     def name = "created_at"
@@ -16,22 +18,6 @@ module Store
     def field_type = "datetime"
 
     def label = I18n.t("widgets.added")
-
-    def dated? = true
-
-    def groupable? = true
-
-    def reference? = false
-
-    def numeric? = false
-
-    def money? = false
-
-    def files? = false
-
-    def stored? = true
-
-    def computed? = false
 
     def target_table = nil
 

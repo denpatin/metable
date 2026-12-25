@@ -1,100 +1,62 @@
-module Overview
-  extend self
+class Overview
+  def self.build(table) = new(table).build
 
-  def build(table)
-    fields = table.fields.to_a
-    amount = fields.find(&:money?) || fields.find { |f| f.numeric? && f.field_type != "rating" }
-    group = fields.find { |f| %w[choice reference boolean].include?(f.field_type) }
+  def initialize(table)
+    @table = table
+    @fields = table.fields.to_a
+  end
+
+  def build
     Page.transaction do
-      page = Page.create!(title: I18n.t("overview.title", name: table.label), visibility: "managers", period: "month")
-      stat(page, table, 0, I18n.t("overview.total"))
-      if amount
-        stat(
-          page,
-          table,
-          6,
-          I18n.t("overview.sum", field: amount.label),
-          "aggregate" => "sum",
-          "field_id" => amount.id.to_s
-        )
-      end
-
-      page
-        .widgets
-        .create!(
-          kind: "people",
-          meta_table: table,
-          x: 12,
-          y: 0,
-          w: 12,
-          h: 8,
-          settings: {"title" => I18n.t("overview.people")}
-        )
-      chart(
-        page,
-        table,
-        0,
-        4,
-        I18n.t("overview.by_month"),
-        "line",
-        "added",
-        "bucket" => "month",
-        "date_field_id" => "none"
-      )
-      chart(page, table, 12, 8, I18n.t("overview.by", field: group.label), "pie", group.id.to_s) if group
-      top = group ? 16 : 12
-      page.widgets.create!(
-        kind: "latest",
-        meta_table: table,
-        x: 0,
-        y: top,
-        w: 8,
-        h: 10,
-        settings: {"title" => I18n.t("overview.latest"), "limit" => "10"}
-      )
-      page.widgets.create!(
-        kind: "table",
-        meta_table: table,
-        x: 8,
-        y: top,
-        w: 16,
-        h: 10,
-        settings: {
-          "title" => I18n.t("overview.all"),
-          "per_page" => 10,
-          "can_create" => "false",
-          "can_delete" => "false"
-        }
-      )
-      page
+      title = I18n.t("overview.title", name: @table.label)
+      @page = Page.create!(title: title, visibility: "managers", period: "month")
+      figures
+      charts
+      lists(group ? 16 : 12)
+      @page
     end
   end
 
   private
 
-  def stat(page, table, x, title, **extra)
-    page
-      .widgets
-      .create!(
-        kind: "stat",
-        meta_table: table,
-        x: x,
-        y: 0,
-        w: 6,
-        h: 4,
-        settings: {"title" => title, "compare" => "true", **extra}
-      )
+  def amount = @fields.find(&:money?) || @fields.find { |field| field.numeric? && !field.rating? }
+
+  def group = @fields.find { |field| field.choice? || field.reference? || field.boolean? }
+
+  def figures
+    place("stat", [0, 0, 6, 4], I18n.t("overview.total"), "compare" => "true")
+    if amount
+      sum = {"compare" => "true", "aggregate" => "sum", "field_id" => amount.id.to_s}
+      place("stat", [6, 0, 6, 4], I18n.t("overview.sum", field: amount.label), sum)
+    end
+
+    place("people", [12, 0, 12, 8], I18n.t("overview.people"))
   end
 
-  def chart(page, table, x, y, title, type, group, **extra)
-    page.widgets.create!(
-      kind: "chart",
-      meta_table: table,
-      x: x,
-      y: y,
-      w: 12,
-      h: 8,
-      settings: {"title" => title, "chart_type" => type, "group_field_id" => group, **extra}
+  def charts
+    months = {"chart_type" => "line", "group_field_id" => "added", "bucket" => "month", "date_field_id" => "none"}
+    place("chart", [0, 4, 12, 8], I18n.t("overview.by_month"), months)
+    return unless group
+
+    shares = {"chart_type" => "pie", "group_field_id" => group.id.to_s}
+    place("chart", [12, 8, 12, 8], I18n.t("overview.by", field: group.label), shares)
+  end
+
+  def lists(top)
+    place("latest", [0, top, 8, 10], I18n.t("overview.latest"), "limit" => "10")
+    rows = {"per_page" => 10, "can_create" => "false", "can_delete" => "false"}
+    place("table", [8, top, 16, 10], I18n.t("overview.all"), rows)
+  end
+
+  def place(kind, (left, top, width, height), title, settings = {})
+    @page.widgets.create!(
+      kind: kind,
+      meta_table: @table,
+      x: left,
+      y: top,
+      w: width,
+      h: height,
+      settings: {"title" => title, **settings}
     )
   end
 end

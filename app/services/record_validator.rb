@@ -12,19 +12,12 @@ class RecordValidator
     fields = @table.fields.select(&:stored?)
     fields = fields.select { |f| @only.include?(f.name) } if @only
     fields.each do |field|
-      begin
-        value = FieldType.cast(field.field_type, @attrs[field.name])
-      rescue FieldType::CastError => e
-        errors[field.name] = e.message
-        next
-      end
-
+      value = FieldType.cast(field.field_type, @attrs[field.name])
+      value = Uploads.owned(@table, value) if field.files?
       problem = problem_with(field, value)
-      if problem
-        errors[field.name] = I18n.t("values.errors.#{problem}")
-      else
-        typed[field.name] = value
-      end
+      problem ? errors[field.name] = I18n.t("values.errors.#{problem}") : typed[field.name] = value
+    rescue FieldType::CastError => e
+      errors[field.name] = e.message
     end
 
     [typed, errors]
@@ -35,7 +28,7 @@ class RecordValidator
   def problem_with(field, value)
     if value.nil?
       :required if field.required
-    elsif field.choice? && !field.choices.include?(value)
+    elsif field.choice? && field.choices.exclude?(value)
       :not_a_choice
     elsif field.multi_choice? && (value - field.choices).any?
       :not_in_list

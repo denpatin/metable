@@ -8,6 +8,18 @@ module ExternalSource
   end
 
   LIMIT = 1_000_000
+  RESERVED = %w[
+    0.0.0.0/8
+    100.64.0.0/10
+    192.0.0.0/24
+    198.18.0.0/15
+    224.0.0.0/3
+    ::/128
+    64:ff9b::/96
+    ff00::/8
+  ]
+    .map { IPAddr.new(it) }
+    .freeze
   CACHE = ActiveSupport::Cache::MemoryStore.new(size: 8.megabytes)
   Result = Data.define(:data, :error) do
     def initialize(data: nil, error: nil) = super
@@ -18,9 +30,9 @@ module ExternalSource
   def read(url, ttl: 60)
     CACHE.fetch(url.to_s, expires_in: ttl.to_i.seconds) { Result.new(data: fetch(url)) }
   rescue Error, SocketError, IOError, SystemCallError, Timeout::Error, JSON::ParserError, OpenSSL::SSL::SSLError => e
-    Result.new(error: e.message.lines.first.to_s.strip).tap {
-      CACHE.write(url.to_s, it, expires_in: [ttl, 15].min.seconds)
-    }
+    Result.new(error: e.message.lines.first.to_s.strip).tap do |result|
+      CACHE.write(url.to_s, result, expires_in: [ttl, 15].min.seconds)
+    end
   end
 
   def value(data, path)
@@ -50,22 +62,21 @@ module ExternalSource
   def fetch(url)
     uri = URI.parse(url.to_s)
     raise Error, I18n.t("values.errors.url_scheme") unless uri.is_a?(URI::HTTP) && uri.host.present?
-    raise Error, I18n.t("live.blocked") unless public?(uri.hostname)
-    response = Net::HTTP
-      .start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 5, read_timeout: 8) do |http|
-        http.request(Net::HTTP::Get.new(uri, "Accept" => "application/json", "User-Agent" => "Metable"))
-      end
 
-    raise Error, "HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
-    raise Error, I18n.t("live.too_large", mb: LIMIT / 1_000_000) if response.body.bytesize > LIMIT
-    JSON.parse(response.body)
+    address = public_address(uri.hostname) || raise(Error, I18n.t("live.blocked"))
+    http = Net::HTTP.new(uri.hostname, uri.port)
+    http.ipaddr = address.to_s
+    http.use_ssl = uri.scheme == "https"
+    http.open_timeout = 5
+    http.read_timeout = 8
+    JSON.parse(http.start { download(it, uri) })
   end
 
-  def public?(host)
+  def public_address(host)
     addresses = Resolv.getaddresses(host).map { IPAddr.new(it) }
-    addresses.any? && addresses.none? { internal?(it) }
+    addresses.first if addresses.none? { internal?(it) }
   rescue IPAddr::InvalidAddressError
-    false
+    nil
   end
 
   def reset!
@@ -74,12 +85,23 @@ module ExternalSource
 
   private
 
+  def download(http, uri)
+    request = Net::HTTP::Get.new(uri, "Accept" => "application/json", "User-Agent" => "Metable")
+    body = +""
+    http.request(request) do |response|
+      raise Error, "HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
+
+      response.read_body do |chunk|
+        body << chunk
+        raise Error, I18n.t("live.too_large", mb: LIMIT / 1_000_000) if body.bytesize > LIMIT
+      end
+    end
+
+    body
+  end
+
   def internal?(address)
-    address = address.native if address.ipv4_mapped?
-    address.private? ||
-      address.loopback? ||
-      address.link_local? ||
-      address == IPAddr.new("0.0.0.0") ||
-      address == IPAddr.new("::")
+    address = address.native
+    address.private? || address.loopback? || address.link_local? || RESERVED.any? { it.include?(address) }
   end
 end

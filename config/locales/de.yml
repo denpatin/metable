@@ -37,6 +37,7 @@ de:
       color: "muss eine Farbe wie #1a2b3c sein"
   records:
     errors:
+      busy: "Die Daten werden gerade verschoben. Versuchen Sie es gleich noch einmal."
       not_found: "Datensatz nicht gefunden."
       exists: "Datensatz #%{key} existiert bereits."
       not_undoable: "kann nicht rückgängig gemacht werden"
@@ -70,6 +71,7 @@ de:
     manager: "Manager"
     admin: "Admin"
   nav:
+    projects: "Projekte"
     app: "App"
     studio: "Studio"
     data: "Daten"
@@ -96,7 +98,21 @@ de:
     managers_only: "Nur für Manager."
     database_refused: "Die Datenbank hat die Änderung abgelehnt: %{message}"
     overview_built: "Die Übersichtsseite wurde erstellt. Ordnen Sie die Blöcke nach Belieben an."
+  projects:
+    title: "Projekte"
+    hint: "Jedes Projekt hat eigene Daten, Seiten und Dateien."
+    placeholder: "Neues Projekt, z. B. Lager"
+    create: "Erstellen"
+    open: "Öffnen"
+    delete: "Löschen"
+    confirm_delete: "Möchten Sie %{name} mit allen Daten, Seiten und Dateien löschen? Das lässt sich nicht rückgängig machen."
+    empty: "Erstellen Sie das erste Projekt, um zu beginnen."
+    no_access: "Sie haben noch keine Projekte. Wenden Sie sich an einen Admin."
   setup:
+    company_address: "Bereits registriert? Adresse Ihrer Firma"
+    go: "Öffnen"
+    not_found: "Unter dieser Adresse gibt es keine Firma."
+    closed: "Die Registrierung ist geschlossen."
     title: "Arbeitsbereich einrichten"
     subtitle: "Unternehmen, Sprache und der erste Admin. Alles lässt sich später ändern."
     language: "Sprache"
@@ -112,7 +128,6 @@ de:
     password: "Passwort"
     submit: "Arbeitsbereich anlegen"
     footnote: "Admins laden Manager ein, Manager laden Mitarbeitende ein."
-    welcome: "Willkommen, %{name}. Legen Sie an, was Sie erfassen, und laden Sie dann Personen ein."
   session:
     subtitle: "Anmelden, um fortzufahren"
     email: "E-Mail"
@@ -275,8 +290,6 @@ de:
     title: "Seiten"
     new_placeholder: "Neue Seite, z. B. Übersicht"
     create: "Seite anlegen"
-    url: "Adresse"
-    visibility: "Wer sieht sie"
     visibilities:
       users: "Alle"
       managers: "Manager und Admins"
@@ -451,6 +464,8 @@ de:
     too_large: "Antwort ist größer als %{mb} MB"
     blocked: "Adresse muss öffentlich sein"
   people:
+    projects: "Projekte"
+    projects_hint: "Admins haben Zugriff auf alle Projekte."
     title: "Personen"
     new_person: "Neue Person"
     name: "Name"
@@ -558,6 +573,12 @@ de:
     people: "Nach Person"
     all: "Alle Datensätze"
   storage:
+    busy: "Die Daten werden gerade verschoben. Versuchen Sie es gleich noch einmal."
+    interrupted: "Die letzte Übertragung wurde unterbrochen. Es wurde nichts geändert, starten Sie sie erneut."
+    progress:
+      apply: "Daten werden in echte Tabellen übertragen: %{percent} %"
+      revert: "Daten werden zurückübertragen: %{percent} %"
+      hint: "Lesen ist weiterhin möglich. Änderungen sind bis zum Abschluss angehalten."
     title: "Speicher"
     flexible: "Speicher: flexibel"
     real_tables: "Speicher: echte Tabellen"
@@ -639,6 +660,10 @@ de:
       logo_size: "Das Logo muss kleiner als %{kb} KB sein."
   activerecord:
     attributes:
+      company:
+        name: "Firma"
+      project:
+        name: "Name"
       user:
         name: "Name"
         email_address: "E-Mail"

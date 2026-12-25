@@ -1,0 +1,15 @@
+base_locale: en
+data:
+  read:
+    - config/locales/%{locale}.yml
+search:
+  paths: [app/, lib/]
+  strict: false
+ignore_missing:
+  - number.format.delimiter
+ignore_unused:
+  - date.formats.*
+  - time.formats.*
+  - activerecord.*
+  - builder.settings.*
+  - values.*

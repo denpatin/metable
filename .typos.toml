@@ -1,0 +1,2 @@
+[files]
+extend-exclude = ["bun.lock", "config/locales/{de,ru,zh-TW}.yml", "lib/demo/housing.rb", "public/", "test/fixtures/files/", "vendor/"]

@@ -4,10 +4,22 @@ class MetaTable < ApplicationRecord
   NAME_FORMAT = /\A[a-z][a-z0-9_]{0,39}\z/
   AUDIT_IGNORE = %w[next_key].freeze
 
-  has_many :fields, -> { order(:position, :id) }, class_name: "MetaField", inverse_of: :meta_table
-  has_many :records, class_name: "MetaRecord"
-  has_many :outgoing_relations, class_name: "MetaRelation", foreign_key: :source_table_id, inverse_of: :source_table
-  has_many :incoming_relations, class_name: "MetaRelation", foreign_key: :target_table_id, inverse_of: :target_table
+  has_many :fields, -> { order(:position, :id) }, class_name: "MetaField", inverse_of: :meta_table, dependent: false
+  has_many :records, class_name: "MetaRecord", dependent: false
+  has_many(
+    :outgoing_relations,
+    class_name: "MetaRelation",
+    foreign_key: :source_table_id,
+    inverse_of: :source_table,
+    dependent: false
+  )
+  has_many(
+    :incoming_relations,
+    class_name: "MetaRelation",
+    foreign_key: :target_table_id,
+    inverse_of: :target_table,
+    dependent: false
+  )
   has_many :widgets, dependent: :destroy
   has_many_attached :files
 
@@ -48,9 +60,9 @@ class MetaTable < ApplicationRecord
 
   def derive_name
     self.name = Identifier.from(label, fallback: "entity") if name.blank?
-    if new_record? || will_save_change_to_name?
-      self.name = Identifier.unique(name, taken: MetaTable.where.not(id: id).pluck(:name))
-    end
+    return unless new_record? || will_save_change_to_name?
+
+    self.name = Identifier.unique(name, taken: MetaTable.where.not(id: id).pluck(:name))
   end
 
   def destroy_dependents

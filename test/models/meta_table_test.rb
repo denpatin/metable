@@ -9,6 +9,7 @@ class MetaTableTest < ActiveSupport::TestCase
 
   test "suffixes duplicate identifiers" do
     MetaTable.create!(label: "Book")
+
     assert_equal "book_2", MetaTable.create!(label: "Book").name
   end
 
@@ -18,13 +19,15 @@ class MetaTableTest < ActiveSupport::TestCase
 
   test "keys are sequential per entity" do
     table = MetaTable.create!(label: "Book")
-    assert_equal [1, 2, 3], 3.times.map { table.sequential_key! }
+
+    assert_equal([1, 2, 3], Array.new(3) { table.sequential_key! })
     assert_equal 4, table.reload.next_key
   end
 
   test "destroying an entity removes fields that link to it" do
     authors, books = build_library
     authors.destroy!
+
     assert_nil field(books.reload, "author")
     assert_equal 0, MetaRelation.count
   end
